@@ -440,12 +440,12 @@ export default function FinanceReports() {
     } else if (selectedReport === 'withdrawal') {
       csvContent = `${t('common.date')},${t('finance.partyName')},${t('common.amount')},${t('finance.type')},${t('finance.paymentMode')},${t('finance.remainingBalance')}\n`
       filteredData.forEach((r) => {
-        csvContent += `"${formatDate(r.date, locale)}","${r.partyName}",${r.amount},"${r.type}","${r.paymentMode}",${typeof r.remainingBalance === 'number' ? r.remainingBalance : r.remainingBalance}\n`
+        csvContent += `"${formatDate(r.date, locale)}","${r.partyName}",${r.amount},"${t(r.typeKey)}","${r.paymentMode}",${typeof r.remainingBalance === 'number' ? r.remainingBalance : r.remainingBalance}\n`
       })
     } else if (selectedReport === 'active-balance') {
       csvContent = `${t('finance.partyName')},${t('finance.balance')},${t('finance.roiPct')},${t('finance.monthlyVaddi')},${t('finance.startDate')},${t('common.status')}\n`
       filteredData.forEach((r) => {
-        csvContent += `"${r.partyName}",${r.balance},${r.roiPct},${r.monthlyVaddi},"${formatDate(r.startDate, locale)}","${r.status}"\n`
+        csvContent += `"${r.partyName}",${r.balance},${r.roiPct},${r.monthlyVaddi},"${formatDate(r.startDate, locale)}","${t(r.statusKey)}"\n`
       })
     } else if (selectedReport === 'closed-party') {
       csvContent = `${t('finance.partyName')},${t('finance.originalAmount')},${t('finance.finalSettlement')},${t('finance.totalVaddi')},${t('finance.closeDate')}\n`
@@ -1028,12 +1028,12 @@ export default function FinanceReports() {
                           <Badge
                             variant="secondary"
                             className={`text-[10px] ${
-                              row.status.includes('Due')
+                              row.statusKey === 'finance.vaddiDue'
                                 ? 'border-amber-200/40 bg-amber-50 text-amber-800'
                                 : 'border-emerald-200/40 bg-emerald-50 text-emerald-800'
                             }`}
                           >
-                            {row.status}
+                            {t(row.statusKey)}
                           </Badge>
                         </TableCell>
                       </TableRow>
