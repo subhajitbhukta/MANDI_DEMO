@@ -31,10 +31,10 @@ import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Constants ──────────────────────────────────────────────
 const formatINR = (n) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 })
-const formatDate = (d) => {
+const formatDate = (d, locale = 'en-IN') => {
   if (!d) return '—'
   const dt = new Date(d)
-  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return dt.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 const REPORT_TYPES = [
@@ -306,8 +306,10 @@ function GradientTableHead({ children, className = '' }) {
 // MAIN COMPONENT: Finance Reports
 // ══════════════════════════════════════════════════════════
 export default function FinanceReports() {
-  const { searchQuery, setSearchQuery } = useAppStore()
+  const { searchQuery, setSearchQuery, language } = useAppStore()
   const t = useTranslation()
+  const localeMap = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' }
+  const locale = localeMap[language] || 'en-IN'
 
   const [selectedReport, setSelectedReport] = useState('party-wise')
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -392,9 +394,9 @@ export default function FinanceReports() {
     printWindow.document.write(`
       <html>
         <head>
-          <title>${t(activeReport?.labelKey || 'finance.reports')} — M/s Mahalakshmi</title>
+          <title>${t(activeReport?.labelKey || 'finance.reports')} — ${t('app.title')}</title>
           <style>
-            body { font-family: Arial, sans-serif; padding: 20px; color: #3D2B1F; }
+            body { font-family: Arial, 'Noto Sans Devanagari', sans-serif; padding: 20px; color: #3D2B1F; }
             h1 { font-size: 20px; margin-bottom: 5px; }
             h2 { font-size: 14px; color: #8B4513; margin-bottom: 20px; }
             table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -406,7 +408,7 @@ export default function FinanceReports() {
         </head>
         <body>
           <h1>${t('app.title')} — ${t(activeReport?.labelKey || 'finance.reports')}</h1>
-          <h2>${t(activeReport?.labelKey || 'finance.reports')} | Generated: ${new Date().toLocaleDateString('en-IN')}</h2>
+          <h2>${t(activeReport?.labelKey || 'finance.reports')} | ${t('challan.generatedOn')}: ${new Date().toLocaleDateString()}</h2>
           ${printableContent.innerHTML}
         </body>
       </html>
@@ -421,34 +423,34 @@ export default function FinanceReports() {
 
     // Build CSV based on report type
     if (selectedReport === 'party-wise') {
-      csvContent = 'Party,Total Given,Total Withdrawn,Balance,Vaddi Earned,Vaddi Paid,Pending Vaddi\n'
+      csvContent = `${t('finance.partyName')},${t('finance.totalGiven')},${t('finance.totalWithdrawn')},${t('finance.balance')},${t('finance.vaddiEarned')},${t('finance.vaddiPaid')},${t('finance.pendingVaddi')}\n`
       filteredData.forEach((r) => {
         csvContent += `"${r.partyName}",${r.totalGiven},${r.totalWithdrawn},${r.balance},${Math.round(r.vaddiEarned)},${r.vaddiPaid},${Math.round(r.pendingVaddi)}\n`
       })
     } else if (selectedReport === 'pending-vaddi') {
-      csvContent = 'Party,Balance,Vaddi %,Monthly Vaddi,Months Pending,Total Pending\n'
+      csvContent = `${t('finance.partyName')},${t('finance.balance')},${t('finance.roiPct')},${t('finance.monthlyVaddi')},${t('finance.monthsPending')},${t('finance.totalPending')}\n`
       filteredData.forEach((r) => {
         csvContent += `"${r.partyName}",${r.balance},${r.roiPct},${r.monthlyVaddi},${r.monthsPending},${r.totalPending}\n`
       })
     } else if (selectedReport === 'monthly-vaddi') {
-      csvContent = 'Month,Opening,New Amounts,Vaddi Accrued,Vaddi Paid,Closing\n'
+      csvContent = `${t('common.date')},${t('finance.opening')},${t('finance.newAmounts')},${t('finance.vaddiAccrued')},${t('finance.totalVaddiPaid')},${t('finance.closing')}\n`
       filteredData.forEach((r) => {
         csvContent += `"${r.month}",${r.opening},${r.newAmounts},${r.vaddiAccrued},${r.vaddiPaid},${r.closing}\n`
       })
     } else if (selectedReport === 'withdrawal') {
-      csvContent = 'Date,Party,Amount,Type,Payment Mode,Remaining Balance\n'
+      csvContent = `${t('common.date')},${t('finance.partyName')},${t('common.amount')},${t('finance.type')},${t('finance.paymentMode')},${t('finance.remainingBalance')}\n`
       filteredData.forEach((r) => {
-        csvContent += `"${formatDate(r.date)}","${r.partyName}",${r.amount},"${r.type}","${r.paymentMode}",${typeof r.remainingBalance === 'number' ? r.remainingBalance : r.remainingBalance}\n`
+        csvContent += `"${formatDate(r.date, locale)}","${r.partyName}",${r.amount},"${r.type}","${r.paymentMode}",${typeof r.remainingBalance === 'number' ? r.remainingBalance : r.remainingBalance}\n`
       })
     } else if (selectedReport === 'active-balance') {
-      csvContent = 'Party,Balance,Vaddi %,Monthly Vaddi,Start Date,Status\n'
+      csvContent = `${t('finance.partyName')},${t('finance.balance')},${t('finance.roiPct')},${t('finance.monthlyVaddi')},${t('finance.startDate')},${t('common.status')}\n`
       filteredData.forEach((r) => {
-        csvContent += `"${r.partyName}",${r.balance},${r.roiPct},${r.monthlyVaddi},"${formatDate(r.startDate)}","${r.status}"\n`
+        csvContent += `"${r.partyName}",${r.balance},${r.roiPct},${r.monthlyVaddi},"${formatDate(r.startDate, locale)}","${r.status}"\n`
       })
     } else if (selectedReport === 'closed-party') {
-      csvContent = 'Party,Original Amount,Final Settlement,Total Vaddi,Close Date\n'
+      csvContent = `${t('finance.partyName')},${t('finance.originalAmount')},${t('finance.finalSettlement')},${t('finance.totalVaddi')},${t('finance.closeDate')}\n`
       filteredData.forEach((r) => {
-        csvContent += `"${r.partyName}",${r.originalAmount},${r.finalSettlement},${r.totalVaddi},"${formatDate(r.closeDate)}"\n`
+        csvContent += `"${r.partyName}",${r.originalAmount},${r.finalSettlement},${r.totalVaddi},"${formatDate(r.closeDate, locale)}"\n`
       })
     }
 
@@ -541,7 +543,7 @@ export default function FinanceReports() {
                 </span>
                 {(dateFrom || dateTo || partyFilter !== 'all' || localSearch) && (
                   <Badge variant="secondary" className="border-amber-200/40 bg-amber-50 text-amber-800 text-[10px] px-1.5">
-                    Active
+                    {t('common.active')}
                   </Badge>
                 )}
               </div>
@@ -920,7 +922,7 @@ export default function FinanceReports() {
                     filteredData.map((row, idx) => (
                       <TableRow key={`${row.date}-${row.partyId}-${idx}`} className="border-amber-50/40 hover:bg-amber-50/40 transition-colors">
                         <TableCell className="tabular-nums text-foreground/80">
-                          {formatDate(row.date)}
+                          {formatDate(row.date, locale)}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
@@ -1020,7 +1022,7 @@ export default function FinanceReports() {
                           {formatINR(row.monthlyVaddi)}
                         </TableCell>
                         <TableCell className="tabular-nums text-foreground/70">
-                          {formatDate(row.startDate)}
+                          {formatDate(row.startDate, locale)}
                         </TableCell>
                         <TableCell>
                           <Badge
@@ -1094,7 +1096,7 @@ export default function FinanceReports() {
                           {formatINR(row.totalVaddi)}
                         </TableCell>
                         <TableCell className="tabular-nums text-foreground/70">
-                          {formatDate(row.closeDate)}
+                          {formatDate(row.closeDate, locale)}
                         </TableCell>
                       </TableRow>
                     ))

@@ -44,9 +44,9 @@ const EARTH_PALETTES = [
 
 const formatINR = (n) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 })
 const formatNum = (n) => n.toLocaleString('en-IN', { maximumFractionDigits: 2 })
-const formatDate = (d) => {
+const formatDate = (d, locale = 'en-IN') => {
   const dt = new Date(d)
-  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit' })
+  return dt.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })
 }
 
 // ── Report Types ───────────────────────────────────────────

@@ -185,37 +185,37 @@ const pageLabelKeys = {
 // ─── Navigation items ─────────────────────────────────────────────────────────
 
 const mainNavItems = [
-  { page: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { page: 'consignment', label: 'Consignment Entry', icon: Package },
-  { page: 'challan', label: 'Challan Management', icon: FileText },
-  { page: 'sales-proceeding', label: 'Sales Proceeding', icon: IndianRupee },
-  { page: 'expenses', label: 'Expense Entry', icon: Receipt },
-  { page: 'stock', label: 'Stock Management', icon: Warehouse },
-  { page: 'reports', label: 'Reports', icon: BarChart3 },
+  { page: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { page: 'consignment', labelKey: 'nav.consignment', icon: Package },
+  { page: 'challan', labelKey: 'nav.challan', icon: FileText },
+  { page: 'sales-proceeding', labelKey: 'nav.salesProceeding', icon: IndianRupee },
+  { page: 'expenses', labelKey: 'nav.expenses', icon: Receipt },
+  { page: 'stock', labelKey: 'nav.stock', icon: Warehouse },
+  { page: 'reports', labelKey: 'nav.reports', icon: BarChart3 },
 ]
 
 const financeNavItems = [
-  { page: 'finance-dashboard', label: 'Finance Dashboard', icon: TrendingUp },
-  { page: 'finance-party', label: 'Finance Party Master', icon: Landmark },
-  { page: 'finance-amount', label: 'Finance Amount Entry', icon: HandCoins },
-  { page: 'finance-vaddi', label: 'Vaddi Management', icon: Calculator },
-  { page: 'finance-withdrawal', label: 'Amount Withdrawal', icon: ArrowDownCircle },
-  { page: 'finance-statement', label: 'Finance Statement', icon: FileSpreadsheet },
-  { page: 'finance-reports', label: 'Finance Reports', icon: BarChart3 },
+  { page: 'finance-dashboard', labelKey: 'finance.dashboard', icon: TrendingUp },
+  { page: 'finance-party', labelKey: 'finance.partyMaster', icon: Landmark },
+  { page: 'finance-amount', labelKey: 'finance.amountEntry', icon: HandCoins },
+  { page: 'finance-vaddi', labelKey: 'finance.vaddiManagement', icon: Calculator },
+  { page: 'finance-withdrawal', labelKey: 'finance.withdrawal', icon: ArrowDownCircle },
+  { page: 'finance-statement', labelKey: 'finance.statement', icon: FileSpreadsheet },
+  { page: 'finance-reports', labelKey: 'finance.reports', icon: BarChart3 },
 ]
 
 const masterNavItems = [
-  { page: 'master-supplier', label: 'Supplier Master', icon: Users },
-  { page: 'master-buyer', label: 'Buyer Master', icon: ShoppingBag },
-  { page: 'master-grade', label: 'Grade Master', icon: Tag },
-  { page: 'master-expense', label: 'Expense Master', icon: CreditCard },
-  { page: 'master-vehicle', label: 'Vehicle Master', icon: Truck },
-  { page: 'master-godown', label: 'Godown Master', icon: Building2 },
+  { page: 'master-supplier', labelKey: 'nav.supplier', icon: Users },
+  { page: 'master-buyer', labelKey: 'nav.buyer', icon: ShoppingBag },
+  { page: 'master-grade', labelKey: 'nav.grade', icon: Tag },
+  { page: 'master-expense', labelKey: 'nav.expense', icon: CreditCard },
+  { page: 'master-vehicle', labelKey: 'nav.vehicle', icon: Truck },
+  { page: 'master-godown', labelKey: 'nav.godown', icon: Building2 },
 ]
 
 const bottomNavItems = [
-  { page: 'notifications', label: 'Notifications', icon: Bell },
-  { page: 'settings', label: 'Settings', icon: Settings },
+  { page: 'notifications', labelKey: 'nav.notifications', icon: Bell },
+  { page: 'settings', labelKey: 'nav.settings', icon: Settings },
 ]
 
 // ─── Placeholder page component ───────────────────────────────────────────────
@@ -267,10 +267,10 @@ function SidebarContent({  onNavClick  }) {
           </div>
           <div className="min-w-0">
             <h1 className="font-semibold text-[15px] leading-tight text-white/95 truncate">
-              Mahalakshmi
+              {t('app.title')}
             </h1>
             <p className="text-[11px] leading-tight text-[#BFA88F]/70 truncate mt-0.5">
-              Onion Commission System
+              {t('app.subtitle')}
             </p>
           </div>
         </div>
@@ -298,7 +298,7 @@ function SidebarContent({  onNavClick  }) {
                 aria-current={isActive ? 'page' : undefined}
               >
                 <Icon className="size-5 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t(item.labelKey)}</span>
               </button>
             )
           })}
@@ -320,7 +320,7 @@ function SidebarContent({  onNavClick  }) {
                 aria-expanded={financeOpen}
               >
                 <Landmark className="size-5 shrink-0" />
-                <span className="truncate flex-1 text-left">Finance Party Management</span>
+                <span className="truncate flex-1 text-left">{t('nav.financePartyMgmt')}</span>
                 {financeOpen ? (
                   <ChevronDown className="size-4 shrink-0 opacity-60" />
                 ) : (
@@ -346,7 +346,7 @@ function SidebarContent({  onNavClick  }) {
                       aria-current={isActive ? 'page' : undefined}
                     >
                       <Icon className="size-3.5 shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate">{t(item.labelKey)}</span>
                     </button>
                   )
                 })}
@@ -371,7 +371,7 @@ function SidebarContent({  onNavClick  }) {
                 aria-expanded={masterOpen}
               >
                 <Building2 className="size-5 shrink-0" />
-                <span className="truncate flex-1 text-left">Master Data</span>
+                <span className="truncate flex-1 text-left">{t('nav.masterData')}</span>
                 {masterOpen ? (
                   <ChevronDown className="size-4 shrink-0 opacity-60" />
                 ) : (
@@ -397,7 +397,7 @@ function SidebarContent({  onNavClick  }) {
                       aria-current={isActive ? 'page' : undefined}
                     >
                       <Icon className="size-3.5 shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate">{t(item.labelKey)}</span>
                     </button>
                   )
                 })}
@@ -427,7 +427,7 @@ function SidebarContent({  onNavClick  }) {
                 aria-current={isActive ? 'page' : undefined}
               >
                 <Icon className="size-5 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t(item.labelKey)}</span>
                 {item.page === 'notifications' && notificationCount > 0 && (
                   <span className="ml-auto flex items-center justify-center h-5 min-w-[20px] px-1.5 text-[10px] font-semibold rounded-full bg-[#C4652A] text-white">
                     {notificationCount > 99 ? '99+' : notificationCount}
@@ -552,7 +552,7 @@ function TopBar() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
         <Input
           type="search"
-          placeholder="Search Consignment, Challan, Supplier..."
+          placeholder={`${t('common.search')}...`}
           className="pl-9 h-9 bg-muted/40 border-0 focus-visible:ring-[#C4652A]/30 focus-visible:bg-background shadow-none"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -567,7 +567,7 @@ function TopBar() {
           onClick={() => setCurrentPage('consignment')}
         >
           <Plus className="size-3.5" />
-          New Consignment
+          {t('nav.newConsignment')}
         </Button>
         <Button
           size="sm"
@@ -576,7 +576,7 @@ function TopBar() {
           onClick={() => setCurrentPage('challan')}
         >
           <FilePlus className="size-3.5" />
-          Create Challan
+          {t('nav.createChallan')}
         </Button>
         <Button
           size="sm"
@@ -585,7 +585,7 @@ function TopBar() {
           onClick={() => setCurrentPage('expenses')}
         >
           <ReceiptText className="size-3.5" />
-          Add Expense
+          {t('nav.addExpense')}
         </Button>
       </div>
 
@@ -683,11 +683,11 @@ function TopBar() {
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={() => setCurrentPage('settings')}>
                 <Settings className="size-4 mr-2" />
-                Settings
+                {t('nav.settings')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setCurrentPage('notifications')}>
                 <Bell className="size-4 mr-2" />
-                Notifications
+                {t('nav.notifications')}
                 {notificationCount > 0 && (
                   <Badge className="ml-auto h-5 min-w-[20px] px-1.5 text-[10px] bg-[#C4652A] text-white border-0 hover:bg-[#C4652A]">
                     {notificationCount}
@@ -698,7 +698,7 @@ function TopBar() {
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={handleLogout}>
               <LogOut className="size-4 mr-2" />
-              Log out
+              {t('nav.logOut')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

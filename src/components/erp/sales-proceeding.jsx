@@ -85,9 +85,9 @@ const fmtNum = (n) =>
 const fmtRate = (n) =>
   n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-const fmtDate = (d) => {
+const fmtDate = (d, locale = 'en-IN') => {
   const dt = new Date(d)
-  return dt.toLocaleDateString('en-IN', {
+  return dt.toLocaleDateString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -138,8 +138,10 @@ function TransportField({
 
 // ── Main Component ──────────────────────────────────────────
 export default function SalesProceeding() {
-  const { selectedConsignment } = useAppStore()
+  const { selectedConsignment, language } = useAppStore()
   const t = useTranslation()
+  const localeMap = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' }
+  const locale = localeMap[language] || 'en-IN'
 
   // Filter state
   const [selectedSupplierId, setSelectedSupplierId] = useState('SUP001')
@@ -550,13 +552,13 @@ export default function SalesProceeding() {
                 <TransportField
                   labelEn="Booking Date"
                   labelHi={t('common.date')}
-                  value={fmtDate(consignment.date)}
+                  value={fmtDate(consignment.date, locale)}
                   icon={Calendar}
                 />
                 <TransportField
                   labelEn="Arrival Date"
                   labelHi={t('common.date')}
-                  value={fmtDate(consignment.arrivalDate)}
+                  value={fmtDate(consignment.arrivalDate, locale)}
                   icon={Calendar}
                 />
               </div>

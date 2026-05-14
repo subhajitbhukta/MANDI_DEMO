@@ -65,8 +65,8 @@ import { Separator } from '@/components/ui/separator'
 
 const formatINR = (n) => '₹' + n.toLocaleString('en-IN')
 
-const formatDate = (d) =>
-  new Date(d).toLocaleDateString('en-IN', {
+const formatDate = (d, locale = 'en-IN') =>
+  new Date(d).toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -115,8 +115,10 @@ function emptyItem() {
 // ════════════════════════════════════════════════════════════
 
 export default function ChallanManagement() {
-  const { selectedChallan, setSelectedChallan } = useAppStore()
+  const { selectedChallan, setSelectedChallan, language } = useAppStore()
   const t = useTranslation()
+  const localeMap = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' }
+  const locale = localeMap[language] || 'en-IN'
 
   const [challanList, setChallanList] = useState(
     challans
@@ -271,7 +273,7 @@ export default function ChallanManagement() {
         printWindow.document.write(`
           <html>
             <head>
-              <title>Challan - ${printChallan?.id || ''}</title>
+              <title>${t('challan.challanPrintTitle')} - ${printChallan?.id || ''}</title>
               <style>
                 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
                 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -311,7 +313,7 @@ export default function ChallanManagement() {
         setTimeout(() => { printWindow.print() }, 300)
       }
     }
-  }, [printChallan])
+  }, [printChallan, t, locale])
 
   // Reset page when filters change
   React.useEffect(() => { setCurrentPage(1) }, [searchQuery, filterStatus, filterBuyer, filterDateFrom, filterDateTo])
@@ -441,7 +443,7 @@ export default function ChallanManagement() {
                 <div className="relative flex-1 min-w-0">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#8B4513]/40 pointer-events-none" />
                   <Input
-                    placeholder="{t('challan.searchChallan')}"
+                    placeholder={t('challan.searchChallan')}
                     className="pl-9 h-9 border-amber-200/60 focus-visible:ring-[#C4652A]/30 focus-visible:border-[#C4652A]/40"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -562,7 +564,7 @@ export default function ChallanManagement() {
                             {challan.id}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground">
-                            {formatDate(challan.date)}
+                            {formatDate(challan.date, locale)}
                           </TableCell>
                           <TableCell className="font-medium text-sm">{challan.buyerName}</TableCell>
                           <TableCell className="hidden md:table-cell text-sm text-muted-foreground font-mono">
@@ -726,7 +728,7 @@ export default function ChallanManagement() {
                   </Label>
                   <Select value={formBuyerId} onValueChange={setFormBuyerId}>
                     <SelectTrigger className="h-9 w-full border-amber-200/60">
-                      <SelectValue placeholder="{t('challan.buyer')}" />
+                      <SelectValue placeholder={t('challan.buyer')} />
                     </SelectTrigger>
                     <SelectContent>
                       {buyers.map((b) => (
@@ -743,7 +745,7 @@ export default function ChallanManagement() {
                   </Label>
                   <Select value={formVehicleNo} onValueChange={setFormVehicleNo}>
                     <SelectTrigger className="h-9 w-full border-amber-200/60">
-                      <SelectValue placeholder="{t('challan.vehicleNumber')}" />
+                      <SelectValue placeholder={t('challan.vehicleNumber')} />
                     </SelectTrigger>
                     <SelectContent>
                       {vehicles.map((v) => (
@@ -759,7 +761,7 @@ export default function ChallanManagement() {
                     <MapPin className="size-3" /> {t('challan.deliveryLocation')}
                   </Label>
                   <Input
-                    placeholder="{t('challan.deliveryLocation')}"
+                    placeholder={t('challan.deliveryLocation')}
                     className="h-9 border-amber-200/60"
                     value={formDeliveryLocation}
                     onChange={(e) => setFormDeliveryLocation(e.target.value)}
@@ -771,7 +773,7 @@ export default function ChallanManagement() {
                   </Label>
                   <Select value={formConsignmentId} onValueChange={setFormConsignmentId}>
                     <SelectTrigger className="h-9 w-full border-amber-200/60">
-                      <SelectValue placeholder="{t('challan.consignmentRef')}" />
+                      <SelectValue placeholder={t('challan.consignmentRef')} />
                     </SelectTrigger>
                     <SelectContent>
                       {consignments.map((c) => (
@@ -846,7 +848,7 @@ export default function ChallanManagement() {
                               onValueChange={(val) => updateFormItem(idx, 'grade', val)}
                             >
                               <SelectTrigger className="h-8 text-sm w-full border-amber-200/60">
-                                <SelectValue placeholder="{t('challan.grade')}" />
+                                <SelectValue placeholder={t('challan.grade')} />
                               </SelectTrigger>
                               <SelectContent>
                                 {grades
@@ -922,7 +924,7 @@ export default function ChallanManagement() {
                     {t('common.remarks')}
                   </Label>
                   <Textarea
-                    placeholder="{t('common.remarks')}"
+                    placeholder={t('common.remarks')}
                     className="mt-1.5 text-sm min-h-[80px] border-amber-200/60"
                     value={formRemarks}
                     onChange={(e) => setFormRemarks(e.target.value)}
@@ -1028,7 +1030,7 @@ export default function ChallanManagement() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <Label className="text-[11px] text-muted-foreground">{t('common.date')}</Label>
-                    <p className="text-sm font-medium">{formatDate(viewChallan.date)}</p>
+                    <p className="text-sm font-medium">{formatDate(viewChallan.date, locale)}</p>
                   </div>
                   <div className="space-y-1">
                     <Label className="text-[11px] text-muted-foreground">{t('challan.buyer')}</Label>
@@ -1136,10 +1138,10 @@ export default function ChallanManagement() {
             {/* Company Header */}
             <div className="text-center border-b-[2.5px] border-[#3D2B1F] pb-3 mb-4">
               <h1 className="text-[22px] font-bold tracking-[2px] text-[#3D2B1F]">
-                M/s. Mahalakshmi Company
+                {t('app.companyName')}
               </h1>
               <p className="text-[12px] text-[#8B4513] mt-1 font-semibold">
-                Potato, Onion &amp; Garlic Commission Agents | {t('app.subtitle')}
+                {t('app.subtitle')} | {t('app.address')}
               </p>
               <p className="text-[10px] text-gray-500 mt-0.5">
                 APMC Market Yard &middot; Ph: 0253-1234567 &middot; GSTIN: 27AABCM1234F1Z5
@@ -1170,7 +1172,7 @@ export default function ChallanManagement() {
                     <span className="font-bold text-[#3D2B1F] min-w-[150px]">
                       {t('common.date')}:
                     </span>
-                    <span>{formatDate(printChallan.date)}</span>
+                    <span>{formatDate(printChallan.date, locale)}</span>
                   </div>
                   <div className="flex gap-2">
                     <span className="font-bold text-[#3D2B1F] min-w-[150px]">
@@ -1295,8 +1297,8 @@ export default function ChallanManagement() {
                 </div>
 
                 <p className="text-[9px] text-gray-400 text-center mt-4">
-                  This is a computer-generated document. &middot; M/s. Mahalakshmi Company &middot;
-                  {t('challan.challanDetails')}
+                  {t('challan.generatedOn')}: {new Date().toLocaleDateString()} &middot; {t('app.companyName')} &middot;
+                  {t('challan.challanPrintTitle')}
                 </p>
               </>
             )}

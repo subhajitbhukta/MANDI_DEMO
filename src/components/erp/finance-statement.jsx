@@ -40,16 +40,16 @@ const COLORS = {
 const formatINR = (n) =>
   '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 })
 
-const formatDate = (dateStr) => {
+const formatDate = (dateStr, locale = 'en-IN') => {
   if (!dateStr) return '—'
-  return new Date(dateStr).toLocaleDateString('en-IN', {
+  return new Date(dateStr).toLocaleDateString(locale, {
     day: '2-digit', month: 'short', year: '2-digit',
   })
 }
 
-const formatDateFull = (dateStr) => {
+const formatDateFull = (dateStr, locale = 'en-IN') => {
   if (!dateStr) return '—'
-  return new Date(dateStr).toLocaleDateString('en-IN', {
+  return new Date(dateStr).toLocaleDateString(locale, {
     day: '2-digit', month: 'long', year: 'numeric',
   })
 }
@@ -68,7 +68,7 @@ const paymentModeIcon = (mode) => {
   }
 }
 
-const paymentModeBadge = (mode) => {
+const paymentModeBadge = (mode, t) => {
   const styles = {
     Cash: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     Bank: 'bg-sky-50 text-sky-700 border-sky-200',
@@ -81,26 +81,30 @@ const paymentModeBadge = (mode) => {
     UPI: Smartphone,
     Cheque: FileText,
   }
+  const modeKeyMap = { Cash: 'finance.cashLabel', Bank: 'finance.bankLabel', UPI: 'finance.upiLabel', Cheque: 'finance.cashLabel' }
   const Icon = icons[mode] || CreditCard
   const style = styles[mode] || 'bg-gray-50 text-gray-700 border-gray-200'
+  const label = t ? t(modeKeyMap[mode] || 'common.cash') : mode
   return (
     <Badge variant="outline" className={`gap-1 text-[10px] font-medium px-2 py-0.5 ${style}`}>
       <Icon className="size-3" />
-      {mode}
+      {label}
     </Badge>
   )
 }
 
-const vaddiTypeBadge = (type) => {
+const vaddiTypeBadge = (type, t) => {
   const styles = {
     Monthly: 'bg-amber-50 text-amber-700 border-amber-200',
     Quarterly: 'bg-sky-50 text-sky-700 border-sky-200',
     Custom: 'bg-violet-50 text-violet-700 border-violet-200',
   }
+  const typeKeyMap = { Monthly: 'finance.monthlyLabel', Quarterly: 'finance.quarterlyLabel', Custom: 'finance.customLabel' }
   const style = styles[type] || 'bg-gray-50 text-gray-700 border-gray-200'
+  const label = t ? t(typeKeyMap[type] || type) : type
   return (
     <Badge variant="outline" className={`text-[10px] font-medium px-2 py-0.5 ${style}`}>
-      {type}
+      {label}
     </Badge>
   )
 }
@@ -136,7 +140,7 @@ const withdrawalTypeBadge = (isFull, t) => {
 }
 
 // Generate monthly vaddi accrual data for a party
-const generateVaddiAccrual = (partyId) => {
+const generateVaddiAccrual = (partyId, locale = 'en-IN') => {
   const entries = financeAmountEntries.filter((e) => e.partyId === partyId)
   const withdrawals = financeAmountWithdrawals.filter((w) => w.partyId === partyId)
 
@@ -159,7 +163,7 @@ const generateVaddiAccrual = (partyId) => {
 
   while (currentMonth <= now) {
     const monthStr = currentMonth.toISOString().slice(0, 7)
-    const monthLabel = currentMonth.toLocaleDateString('en-IN', {
+    const monthLabel = currentMonth.toLocaleDateString(locale, {
       month: 'short', year: '2-digit',
     })
 
@@ -296,9 +300,11 @@ function EmptyState({ icon: Icon, message }) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 export default function FinanceStatement() {
-  const { currentUser } = useAppStore()
+  const { currentUser, language } = useAppStore()
   const t = useTranslation()
   const printRef = useRef(null)
+  const localeMap = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' }
+  const locale = localeMap[language] || 'en-IN'
 
   const [selectedPartyId, setSelectedPartyId] = useState(financeParties[0]?.id || '')
 
@@ -315,8 +321,8 @@ export default function FinanceStatement() {
   )
 
   const vaddiAccruals = useMemo(
-    () => generateVaddiAccrual(selectedPartyId),
-    [selectedPartyId]
+    () => generateVaddiAccrual(selectedPartyId, locale),
+    [selectedPartyId, locale]
   )
 
   const vaddiWithdrawals = useMemo(
@@ -448,7 +454,7 @@ export default function FinanceStatement() {
           </h2>
           <p className="text-xs text-gray-500 mt-1">
             {t('finance.partyLabel')}: {party?.name} &middot; {t('finance.mobile')}: {party?.mobile} &middot;
-            {t('common.date')}: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
+            {t('common.date')}: {new Date().toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' })}
           </p>
         </div>
       </div>
@@ -504,7 +510,7 @@ export default function FinanceStatement() {
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                   <CalendarDays className="size-3" /> {t('finance.startDate')}
                 </div>
-                <p className="text-sm font-medium text-foreground/80">{formatDateFull(party.startDate)}</p>
+                <p className="text-sm font-medium text-foreground/80">{formatDateFull(party.startDate, locale)}</p>
               </div>
               {/* Vaddi % */}
               <div className="space-y-1">
@@ -518,7 +524,7 @@ export default function FinanceStatement() {
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                   <Tag className="size-3" /> {t('finance.vaddiType')}
                 </div>
-                <div>{vaddiTypeBadge(party.vaddiType)}</div>
+                <div>{vaddiTypeBadge(party.vaddiType, t)}</div>
               </div>
               {/* Remarks */}
               <div className="space-y-1">
@@ -572,7 +578,7 @@ export default function FinanceStatement() {
                         {idx + 1}
                       </TableCell>
                       <TableCell className="text-xs font-medium text-foreground/80">
-                        {formatDate(entry.entryDate)}
+                        {formatDate(entry.entryDate, locale)}
                       </TableCell>
                       <TableCell className="text-right">
                         <span className="text-sm font-bold font-mono tabular-nums text-[#3D2B1F]">
@@ -580,14 +586,14 @@ export default function FinanceStatement() {
                         </span>
                       </TableCell>
                       <TableCell className="text-xs font-medium text-foreground/80">
-                        {formatDate(entry.vaddiStartDate)}
+                        {formatDate(entry.vaddiStartDate, locale)}
                       </TableCell>
                       <TableCell className="text-center">
                         <Badge variant="outline" className="text-[10px] font-bold px-2 py-0.5 bg-amber-50 text-amber-700 border-amber-200">
                           {entry.roiPct}%
                         </Badge>
                       </TableCell>
-                      <TableCell>{paymentModeBadge(entry.paymentMode)}</TableCell>
+                      <TableCell>{paymentModeBadge(entry.paymentMode, t)}</TableCell>
                       <TableCell className="text-xs font-mono text-muted-foreground">
                         {entry.referenceNumber || '—'}
                       </TableCell>
@@ -747,14 +753,14 @@ export default function FinanceStatement() {
                         {idx + 1}
                       </TableCell>
                       <TableCell className="text-xs font-medium text-foreground/80">
-                        {formatDate(vw.withdrawalDate || vw.entryDate)}
+                        {formatDate(vw.withdrawalDate || vw.entryDate, locale)}
                       </TableCell>
                       <TableCell className="text-right">
                         <span className="text-sm font-bold font-mono tabular-nums text-sky-700">
                           {formatINR(vw.vaddiAmount)}
                         </span>
                       </TableCell>
-                      <TableCell>{paymentModeBadge(vw.paymentMode)}</TableCell>
+                      <TableCell>{paymentModeBadge(vw.paymentMode, t)}</TableCell>
                       <TableCell className="text-xs text-muted-foreground max-w-[220px] truncate">
                         {vw.remarks || '—'}
                       </TableCell>
@@ -818,7 +824,7 @@ export default function FinanceStatement() {
                         {idx + 1}
                       </TableCell>
                       <TableCell className="text-xs font-medium text-foreground/80">
-                        {formatDate(aw.withdrawalDate)}
+                        {formatDate(aw.withdrawalDate, locale)}
                       </TableCell>
                       <TableCell className="text-right">
                         <span className="text-sm font-bold font-mono tabular-nums text-red-700">
@@ -833,7 +839,7 @@ export default function FinanceStatement() {
                       <TableCell className="text-center">
                         {withdrawalTypeBadge(aw.isFullSettlement, t)}
                       </TableCell>
-                      <TableCell>{paymentModeBadge(aw.paymentMode)}</TableCell>
+                      <TableCell>{paymentModeBadge(aw.paymentMode, t)}</TableCell>
                       <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate hidden lg:table-cell">
                         {aw.notes || '—'}
                       </TableCell>

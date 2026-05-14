@@ -1,79 +1,69 @@
----
-Task ID: 2
-Agent: Main Agent
-Task: Convert Mahalakshmi Onion Commission System from Next.js to pure React JS (Vite)
+# i18n Full Translation Implementation Worklog
 
-Work Log:
-- Added `language` and `setLanguage` state to Zustand store
-- Created i18n translations (en.json, hi.json, bn.json) and useTranslation hook
-- Added language selector dropdown (English/Hindi/Bengali) in TopBar
-- Updated all sidebar nav labels, topbar buttons, search placeholder with translations
+## Date: 2025-03-04
 
----
-Task ID: 3
-Agent: Main Agent
-Task: Convert entire project from Next.js 16 to pure React JS with Vite (no TypeScript)
+## Summary
+Implemented comprehensive i18n (internationalization) across all ERP modules so that switching language (English/Hindi/Bengali) from the Globe dropdown in the TopBar translates ALL labels, forms, reports, and print templates.
 
-Work Log:
-- Created new package.json with Vite + React dependencies (removed all Next.js deps)
-- Created vite.config.js with @ alias and React plugin
-- Created index.html as Vite entry point with Geist font loading
-- Created src/main.jsx as React entry point (replacing layout.tsx + page.tsx)
-- Moved src/app/globals.css to src/index.css
-- Removed src/app/ directory entirely
-- Converted 48 shadcn/ui .tsx components to .jsx using Python conversion scripts
-- Fixed remaining TypeScript artifacts (forwardRef generics, type annotations, interfaces)
-- Converted src/lib/utils.ts, src/lib/db.ts, src/hooks/use-mobile.ts, src/hooks/use-toast.ts to .js
-- Removed 'use client' directives from all 11 ERP component files
-- Replaced next/dynamic with React.lazy() in app-shell.jsx
-- Updated PostCSS config for Vite compatibility
-- Updated components.json for JSX mode (tsx: false, rsc: false)
-- Removed next.config.ts, tsconfig.json, tailwind.config.ts, next-env.d.ts
-- Removed .next build directory and conversion scripts
-- Production build successful with `vite build` (10.84s)
-- Dev server running on port 3000 via `vite --port 3000 --host 0.0.0.0`
+## Changes Made
 
-Stage Summary:
-- Project is now 100% React JS (JSX) with Vite - zero TypeScript, zero Next.js
-- All 48 UI components, 11 ERP components, 2 hooks, and 5 lib files are .jsx/.js
-- Vite build produces optimized output in dist/
-- Dev server starts in ~140ms (vs ~2s for Next.js)
-- Language selector with English/Hindi/Bengali remains functional
+### 1. Added `nav` section to all 3 i18n translation files
+- **en.json**: Added `nav` section with 21 navigation keys (dashboard, consignment, challan, salesProceeding, expenses, stock, reports, notifications, settings, supplier, buyer, grade, expense, vehicle, godown, financePartyMgmt, masterData, newConsignment, createChallan, addExpense, logOut)
+- **hi.json**: Added matching `nav` section with Hindi translations
+- **bn.json**: Added matching `nav` section with Bengali translations
 
----
-Task ID: 4
-Agent: Main Agent
-Task: Add Finance Party Management module to Mahalakshmi ERP
+### 2. Updated app-shell.jsx
+- Changed `mainNavItems` from `label` to `labelKey` property (e.g., `labelKey: 'nav.dashboard'`)
+- Changed `financeNavItems` from `label` to `labelKey` (using existing `finance.*` keys)
+- Changed `masterNavItems` from `label` to `labelKey` (using `nav.*` keys)
+- Changed `bottomNavItems` from `label` to `labelKey` (using `nav.*` keys)
+- Updated `SidebarContent` to use `t(item.labelKey)` instead of `item.label`
+- Replaced "Finance Party Management" → `t('nav.financePartyMgmt')`
+- Replaced "Master Data" → `t('nav.masterData')`
+- Replaced sidebar logo text "Mahalakshmi" → `t('app.title')` and "Onion Commission System" → `t('app.subtitle')`
+- In TopBar: "Search Consignment, Challan, Supplier..." → `${t('common.search')}...`
+- "New Consignment" → `t('nav.newConsignment')`
+- "Create Challan" → `t('nav.createChallan')`
+- "Add Expense" → `t('nav.addExpense')`
+- "Settings" → `t('nav.settings')`
+- "Notifications" → `t('nav.notifications')`
+- "Log out" → `t('nav.logOut')`
 
-Work Log:
-- Added comprehensive Finance mock data to erp-data.js: financeParties (6), financeAmountEntries (8), financeVaddiWithdrawals (6), financeAmountWithdrawals (3), financeDashboardStats, financeMonthlyTrend, financeVaddiTrend, financeActiveBalanceTrend, topFinanceParties
-- Created 7 new Finance component files:
-  1. finance-party-master.jsx (836 lines) - CRUD for finance parties with search/filter/add/edit/delete
-  2. finance-amount-entry.jsx (1,266 lines) - Amount entry with tabs, timeline, summary cards
-  3. finance-vaddi.jsx (1,034 lines) - Vaddi calculation & withdrawal with monthly accrual view
-  4. finance-withdrawal.jsx (921 lines) - Amount withdrawal with partial/full settlement, excess warning
-  5. finance-statement.jsx (989 lines) - Finance party statement with 5 sections, print support
-  6. finance-dashboard.jsx (659 lines) - Dashboard with KPI cards and 4 recharts charts
-  7. finance-reports.jsx (1,126 lines) - 6 report types with filters and export
-- Updated app-shell.jsx:
-  - Added 5 new lucide-react icons (Landmark, HandCoins, Calculator, ArrowDownCircle, FileSpreadsheet, TrendingUp)
-  - Added lazy imports for all 7 finance components
-  - Added financeNavItems array with 7 navigation entries
-  - Added Finance collapsible sidebar section (between main nav and master data)
-  - Added financeOpen state and isFinanceActive check
-  - Added 7 finance page routes in PageRenderer
-  - Added finance page icons and label key mappings
-- Updated i18n translations for all 3 languages (en.json, hi.json, bn.json):
-  - Added nav.financeModule key
-  - Added finance.* namespace with 80+ translation keys
-- Fixed syntax error in finance-statement.jsx (broken string quotes on color props)
-- Production build successful
+### 3. Updated challan.jsx
+- Fixed 7 placeholder strings that were literal `{t('...')}` instead of JSX expressions (searchChallan, buyer, vehicleNumber, deliveryLocation, consignmentRef, grade, remarks)
+- Updated print template: "M/s. Mahalakshmi Company" → `t('app.companyName')`
+- Updated print subtitle to use `t('app.subtitle')` and `t('app.address')`
+- Updated footer: "This is a computer-generated document" → `t('challan.generatedOn')`
+- Updated print window title to use `t('challan.challanPrintTitle')`
+- Added `locale` variable from `useAppStore` for locale-aware date formatting
 
-Stage Summary:
-- Complete Finance Party Management module added with 7 sub-modules
-- Total ~6,831 lines of new component code
-- Uses mandi/godi business terminology (NOT banking terms)
-- Bilingual UI (Hindi/English) matching existing design patterns
-- All components follow the earthy color palette and design system
-- i18n support for English, Hindi, and Bengali
-- Print/PDF/Excel export support in statement and reports
+### 4. Updated finance-reports.jsx
+- Replaced all hardcoded English CSV column headers with `t()` calls:
+  - 'Party,Total Given,...' → `${t('finance.partyName')},${t('finance.totalGiven')},...`
+  - Same for all 6 report types (party-wise, pending-vaddi, monthly-vaddi, withdrawal, active-balance, closed-party)
+- Updated PDF export: "M/s Mahalakshmi" → `t('app.title')`, "Generated:" → `t('challan.generatedOn')`
+- Added Noto Sans Devanagari font in PDF for proper Hindi/Bengali rendering
+- Replaced hardcoded "Active" badge → `t('common.active')`
+- Added `locale` variable from `useAppStore` for locale-aware date formatting
+- Fixed bug: `row.closeDate` → `r.closeDate` in closed-party CSV export
+
+### 5. Updated date formatting to respect language
+Updated all components that used hardcoded `'en-IN'` locale to dynamically use the current language's locale:
+- **challan.jsx**: Added `locale` from `useAppStore`, updated `formatDate` to accept locale parameter, applied to all `formatDate()` calls
+- **sales-proceeding.jsx**: Added `locale` from `useAppStore`, updated `fmtDate` to accept locale parameter, applied to both date fields
+- **finance-statement.jsx**: Added `locale` from `useAppStore`, updated `formatDate` and `formatDateFull` to accept locale parameter, updated `generateVaddiAccrual` to accept locale parameter, applied to all date formatting calls
+- **finance-reports.jsx**: Added `locale` from `useAppStore`, updated `formatDate` to accept locale parameter, applied to all date formatting calls
+- **reports.jsx**: Updated `formatDate` to accept locale parameter
+
+Locale mapping: `{ en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' }`
+
+### 6. Translated payment mode and vaddi type badges
+- **paymentModeBadge**: Added `t` parameter, mapped modes to i18n keys (Cash → finance.cashLabel, Bank → finance.bankLabel, UPI → finance.upiLabel)
+- **vaddiTypeBadge**: Added `t` parameter, mapped types to i18n keys (Monthly → finance.monthlyLabel, Quarterly → finance.quarterlyLabel, Custom → finance.customLabel)
+- Updated all 4 call sites to pass `t` function
+
+## Build Verification
+- All JSON files validated successfully
+- `vite build` completed successfully (12.14s)
+- No compilation errors
+- Dev server running on port 3000
