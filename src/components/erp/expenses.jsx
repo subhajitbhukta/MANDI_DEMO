@@ -28,6 +28,7 @@ import { Progress } from '@/components/ui/progress'
 
 import { expenses, consignments, expenseTypes } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -80,7 +81,7 @@ const getHindiName = (typeName) => {
 
 // ── File Upload Sub-component ─────────────────────────────────────────────
 
-function FileUploadArea({  id, label  }) {
+function FileUploadArea({  id, label, t  }) {
   const [dragActive, setDragActive] = useState(false)
   const [fileName, setFileName] = useState(null)
   const inputRef = useRef(null)
@@ -120,13 +121,13 @@ function FileUploadArea({  id, label  }) {
         <>
           <Paperclip className="size-5 text-emerald-600 mb-1.5" />
           <p className="text-xs font-medium text-emerald-700 text-center truncate max-w-full">{fileName}</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">बदलने के लिए क्लिक करें / Click to replace</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5">{t('common.close')}</p>
         </>
       ) : (
         <>
           <Upload className="size-5 text-[#8B4513]/40 mb-1.5" />
           <p className="text-xs font-medium text-muted-foreground text-center">{label}</p>
-          <p className="text-[10px] text-muted-foreground/60 mt-0.5">ड्रैग & ड्रॉप या क्लिक करें</p>
+          <p className="text-[10px] text-muted-foreground/60 mt-0.5">{t('common.search')}</p>
         </>
       )}
     </div>
@@ -137,6 +138,7 @@ function FileUploadArea({  id, label  }) {
 
 export default function ExpenseEntry() {
   const { currentUser } = useAppStore()
+  const t = useTranslation()
 
   const [expenseList, setExpenseList] = useState(() =>
     expenses.map((e) => ({ ...e, addedBy: currentUser?.name ?? 'Admin' }))
@@ -357,16 +359,16 @@ export default function ExpenseEntry() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              खर्च प्रविष्टि <span className="text-[#8B4513]">/</span> Expense Entry
+              {t('expense.title')}
             </h1>
             <p className="text-sm text-muted-foreground">
-              मा० महालक्ष्मी ऑनियन कमीशन &mdash; खर्च प्रबंधन
+              {t('app.companyName')} &mdash; {t('expense.expenseSummary')}
             </p>
           </div>
         </div>
         <Badge variant="outline" className="w-fit gap-1.5 text-xs border-amber-200 text-amber-800 bg-amber-50/50 px-3 py-1.5">
           <span className="size-2 rounded-full bg-[#C4652A] animate-pulse" />
-          {summary.numEntries} प्रविष्टियाँ / Entries &middot; {formatINR(summary.totalExpenses)}
+          {summary.numEntries} {t('common.entries')} &middot; {formatINR(summary.totalExpenses)}
         </Badge>
       </div>
 
@@ -375,11 +377,11 @@ export default function ExpenseEntry() {
         <TabsList className="bg-amber-50/60 border border-amber-100/60 p-1">
           <TabsTrigger value="list" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md px-4">
             <Receipt className="size-4" />
-            खर्च सूची / Expense List
+            {t('expense.expenseList')}
           </TabsTrigger>
           <TabsTrigger value="add" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md px-4">
             <Plus className="size-4" />
-            खर्च जोड़ें / Add Expense
+            {t('expense.addExpense')}
           </TabsTrigger>
         </TabsList>
 
@@ -392,46 +394,46 @@ export default function ExpenseEntry() {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Filter className="size-4 text-[#8B4513]" />
-                <span className="text-sm font-semibold text-[#3D2B1F]">फ़िल्टर / Filters & Search</span>
+                <span className="text-sm font-semibold text-[#3D2B1F]">{t('common.filter')} & {t('common.search')}</span>
               </div>
               <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3">
                 <div className="w-full sm:w-auto flex-1 space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">खोजें / Search</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.search')}</Label>
                   <div className="relative">
                     <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input placeholder="खर्च खोजें... / Search expenses..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-9 pl-9 border-amber-200/60 focus-visible:ring-[#C4652A]/30" />
+                    <Input placeholder="{t('expense.searchExpense')}" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-9 pl-9 border-amber-200/60 focus-visible:ring-[#C4652A]/30" />
                   </div>
                 </div>
                 <div className="w-full sm:w-[180px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">कंसाइनमेंट</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('challan.consignmentRef')}</Label>
                   <Select value={filterConsignment} onValueChange={setFilterConsignment}>
-                    <SelectTrigger className="h-9 border-amber-200/60"><SelectValue placeholder="सभी / All" /></SelectTrigger>
+                    <SelectTrigger className="h-9 border-amber-200/60"><SelectValue placeholder={t("common.all")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी कंसाइनमेंट / All</SelectItem>
+                      <SelectItem value="all">{t("common.all")} {t("challan.consignmentRef")}</SelectItem>
                       {consignments.map((c) => (<SelectItem key={c.id} value={c.id}>{c.id}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="w-full sm:w-[180px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">खर्च प्रकार / Type</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('expense.category')}</Label>
                   <Select value={filterExpenseType} onValueChange={setFilterExpenseType}>
-                    <SelectTrigger className="h-9 border-amber-200/60"><SelectValue placeholder="सभी / All" /></SelectTrigger>
+                    <SelectTrigger className="h-9 border-amber-200/60"><SelectValue placeholder={t("common.all")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी प्रकार / All Types</SelectItem>
+                      <SelectItem value="all">{t('common.all')} {t('expense.category')}</SelectItem>
                       {expenseTypes.map((et) => (<SelectItem key={et.id} value={et.name}>{et.name} ({et.hindiName})</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="w-full sm:w-[140px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">से / From</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.from')}</Label>
                   <Input type="date" value={filterDateFrom} onChange={(e) => setFilterDateFrom(e.target.value)} className="h-9 border-amber-200/60" />
                 </div>
                 <div className="w-full sm:w-[140px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">तक / To</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.to')}</Label>
                   <Input type="date" value={filterDateTo} onChange={(e) => setFilterDateTo(e.target.value)} className="h-9 border-amber-200/60" />
                 </div>
                 <Button variant="ghost" size="sm" className="h-9 gap-1 text-muted-foreground hover:bg-amber-50" onClick={() => { setFilterConsignment('all'); setFilterExpenseType('all'); setFilterDateFrom(''); setFilterDateTo(''); setSearchQuery('') }}>
-                  <X className="size-3.5" /> साफ़ / Clear
+                  <X className="size-3.5" /> {t('common.clear')}
                 </Button>
               </div>
             </CardContent>
@@ -443,14 +445,14 @@ export default function ExpenseEntry() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
-                    <TableHead className="text-white font-semibold text-xs">तारीख / Date</TableHead>
-                    <TableHead className="text-white font-semibold text-xs">कंसाइनमेंट</TableHead>
-                    <TableHead className="text-white font-semibold text-xs">खर्च प्रकार / Type</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right">राशि / Amount</TableHead>
-                    <TableHead className="text-white font-semibold text-xs">किसे दिया / Paid To</TableHead>
-                    <TableHead className="text-white font-semibold text-xs hidden lg:table-cell">नोट्स</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center">बिल / Bill</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center">कार्य</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('common.date')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('challan.consignmentRef')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('expense.category')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right">{t('common.amount')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('expense.paidTo')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs hidden lg:table-cell">{t('common.notes')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center">{t('expense.billNumber')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center">{t('common.actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -459,8 +461,8 @@ export default function ExpenseEntry() {
                       <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
                         <div className="flex flex-col items-center gap-2">
                           <Receipt className="size-8 text-muted-foreground/30" />
-                          <p className="text-sm">कोई खर्च नहीं मिला / No expenses found</p>
-                          <p className="text-xs text-muted-foreground/60">फ़िल्टर बदलें या नया खर्च जोड़ें</p>
+                          <p className="text-sm">{t('expense.noExpenses')}</p>
+                          <p className="text-xs text-muted-foreground/60">{t('expense.noExpenses')}</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -526,7 +528,7 @@ export default function ExpenseEntry() {
                           <TableCell className="text-center">
                             {exp.attachment ? (
                               <Badge variant="outline" className="gap-1 text-[10px] px-1.5 py-0 bg-emerald-50 text-emerald-700 border-emerald-200">
-                                <Paperclip className="size-3" /> बिल
+                                <Paperclip className="size-3" /> {t('expense.billNumber')}
                               </Badge>
                             ) : <span className="text-muted-foreground/30">—</span>}
                           </TableCell>
@@ -553,7 +555,7 @@ export default function ExpenseEntry() {
                   <IndianRupee className="size-5 text-amber-700" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">कुल खर्च / Total</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{t('expense.totalExpenses')}</p>
                   <p className="text-xl font-bold font-mono tabular-nums text-amber-800">{formatINR(summary.totalExpenses)}</p>
                 </div>
               </CardContent>
@@ -564,7 +566,7 @@ export default function ExpenseEntry() {
                   <TrendingUp className="size-5 text-orange-700" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">प्रति किलो / Per Kg</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{t('expense.expenseSummary')} / Kg</p>
                   <p className="text-xl font-bold font-mono tabular-nums text-orange-800">{formatINRDecimal(summary.expensePerKg)}</p>
                 </div>
               </CardContent>
@@ -575,7 +577,7 @@ export default function ExpenseEntry() {
                   <Package className="size-5 text-stone-700" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">प्रति पैकेट / Per Packet</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{t('expense.expenseSummary')} / {t('stock.totalBags')}</p>
                   <p className="text-xl font-bold font-mono tabular-nums text-stone-800">{formatINRDecimal(summary.expensePerPacket)}</p>
                 </div>
               </CardContent>
@@ -586,7 +588,7 @@ export default function ExpenseEntry() {
                   <BarChart3 className="size-5 text-emerald-700" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">प्रविष्टियाँ / Entries</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{t('common.entries')}</p>
                   <p className="text-xl font-bold font-mono tabular-nums text-emerald-800">{summary.numEntries}</p>
                 </div>
               </CardContent>
@@ -606,24 +608,24 @@ export default function ExpenseEntry() {
                 <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-amber-50/40 to-orange-50/20 rounded-t-xl">
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-[#C4652A]" />
-                    <CardTitle className="text-base text-[#3D2B1F]">खर्च विवरण / Expense Details</CardTitle>
+                    <CardTitle className="text-base text-[#3D2B1F]">{t('expense.expenseSummary')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <CalendarDays className="size-3" /> तारीख / Date <span className="text-red-400">*</span>
+                        <CalendarDays className="size-3" /> {t('common.date')} <span className="text-red-400">*</span>
                       </Label>
                       <Input type="date" value={formDate} onChange={(e) => setFormDate(e.target.value)} className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30" />
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <Package className="size-3" /> कंसाइनमेंट <span className="text-red-400">*</span>
+                        <Package className="size-3" /> {t('challan.consignmentRef')} <span className="text-red-400">*</span>
                       </Label>
                       <Select value={formConsignmentId} onValueChange={setFormConsignmentId}>
                         <SelectTrigger className="w-full h-10 border-amber-200/60">
-                          <SelectValue placeholder="चुनें / Select Consignment" />
+                          <SelectValue placeholder="{t('challan.consignmentRef')}" />
                         </SelectTrigger>
                         <SelectContent>
                           {consignments.map((c) => (
@@ -641,10 +643,10 @@ export default function ExpenseEntry() {
                       )}
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium text-muted-foreground">खर्च प्रकार / Type <span className="text-red-400">*</span></Label>
+                      <Label className="text-xs font-medium text-muted-foreground">{t('expense.category')} <span className="text-red-400">*</span></Label>
                       <Select value={formExpenseType} onValueChange={setFormExpenseType}>
                         <SelectTrigger className="w-full h-10 border-amber-200/60">
-                          <SelectValue placeholder="चुनें / Select Type" />
+                          <SelectValue placeholder="{t('expense.category')}" />
                         </SelectTrigger>
                         <SelectContent>
                           {expenseTypes.map((et) => (
@@ -657,7 +659,7 @@ export default function ExpenseEntry() {
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium text-muted-foreground">राशि / Amount <span className="text-red-400">*</span></Label>
+                      <Label className="text-xs font-medium text-muted-foreground">{t('common.amount')} <span className="text-red-400">*</span></Label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-[#C4652A]">₹</span>
                         <Input
@@ -670,28 +672,28 @@ export default function ExpenseEntry() {
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium text-muted-foreground">किसे दिया / Paid To</Label>
-                      <Input value={formPaidTo} onChange={(e) => setFormPaidTo(e.target.value)} className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30" placeholder="प्राप्तकर्ता का नाम" />
+                      <Label className="text-xs font-medium text-muted-foreground">{t('expense.paidTo')}</Label>
+                      <Input value={formPaidTo} onChange={(e) => setFormPaidTo(e.target.value)} className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30" placeholder="{t('expense.paidTo')}" />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium text-muted-foreground">नोट्स / Notes</Label>
-                      <Input value={formNotes} onChange={(e) => setFormNotes(e.target.value)} className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30" placeholder="वैकल्पिक नोट्स" />
+                      <Label className="text-xs font-medium text-muted-foreground">{t('common.notes')}</Label>
+                      <Input value={formNotes} onChange={(e) => setFormNotes(e.target.value)} className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30" placeholder="{t('common.notes')}" />
                     </div>
                   </div>
 
                   {/* Upload area */}
                   <div className="mt-5">
-                    <Label className="text-xs font-medium text-muted-foreground mb-2 block">अटैचमेंट / Attachment</Label>
-                    <FileUploadArea id="expense-attachment" label="बिल / रसीद अपलोड करें" />
+                    <Label className="text-xs font-medium text-muted-foreground mb-2 block">{t('expense.uploadBill')}</Label>
+                    <FileUploadArea id="expense-attachment" label={t("expense.uploadBill")} t={t} />
                   </div>
 
                   {/* Save button */}
                   <div className="mt-5 flex gap-3">
                     <Button className="gap-1.5 bg-gradient-to-r from-[#8B4513] to-[#C4652A] text-white shadow-md shadow-[#C4652A]/20 hover:scale-[1.02] transition-transform border-0 h-10 px-6" onClick={handleAddExpense} disabled={!formConsignmentId || !formExpenseType || !formAmount}>
-                      <Save className="size-4" /> सेव करें / Save
+                      <Save className="size-4" /> {t('common.save')}
                     </Button>
                     <Button variant="outline" className="border-amber-200/60 text-[#8B4513] hover:bg-amber-50 h-10" onClick={resetForm}>
-                      रीसेट / Reset
+                      {t('common.reset')}
                     </Button>
                   </div>
                 </CardContent>
@@ -705,10 +707,10 @@ export default function ExpenseEntry() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <div className="size-2 rounded-full bg-[#D4A03C]" />
-                          <CardTitle className="text-sm text-[#3D2B1F]">त्वरित थोक प्रविष्टि / Quick Bulk Entry</CardTitle>
+                          <CardTitle className="text-sm text-[#3D2B1F]">{t('expense.quickEntry')}</CardTitle>
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <Badge variant="secondary" className="text-[10px]">{quickRows.length} पंक्तियाँ</Badge>
+                          <Badge variant="secondary" className="text-[10px]">{quickRows.length} {t('common.entries')}</Badge>
                           {quickAddOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
                         </div>
                       </div>
@@ -717,9 +719,9 @@ export default function ExpenseEntry() {
                   <CollapsibleContent>
                     <CardContent className="pt-4 space-y-4">
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-medium text-muted-foreground">सभी पंक्तियों के लिए कंसाइनमेंट</Label>
+                        <Label className="text-xs font-medium text-muted-foreground">{t('common.all')} {t('challan.consignmentRef')}</Label>
                         <Select value={quickConsignmentId} onValueChange={setQuickConsignmentId}>
-                          <SelectTrigger className="w-full h-9 border-amber-200/60"><SelectValue placeholder="कंसाइनमेंट चुनें" /></SelectTrigger>
+                          <SelectTrigger className="w-full h-9 border-amber-200/60"><SelectValue placeholder={t('challan.consignmentRef')} /></SelectTrigger>
                           <SelectContent>
                             {consignments.map((c) => (<SelectItem key={c.id} value={c.id}><span className="font-mono">{c.id}</span> — {c.supplierName}</SelectItem>))}
                           </SelectContent>
@@ -730,10 +732,10 @@ export default function ExpenseEntry() {
                         <Table>
                           <TableHeader>
                             <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513]">
-                              <TableHead className="text-white text-xs">प्रकार / Type</TableHead>
-                              <TableHead className="text-white text-xs text-right">राशि / Amount</TableHead>
-                              <TableHead className="text-white text-xs">किसे दिया / Paid To</TableHead>
-                              <TableHead className="text-white text-xs">नोट्स</TableHead>
+                              <TableHead className="text-white text-xs">{t('expense.category')}</TableHead>
+                              <TableHead className="text-white text-xs text-right">{t('common.amount')}</TableHead>
+                              <TableHead className="text-white text-xs">{t('expense.paidTo')}</TableHead>
+                              <TableHead className="text-white text-xs">{t('common.notes')}</TableHead>
                               <TableHead className="text-white text-xs w-10"></TableHead>
                             </TableRow>
                           </TableHeader>
@@ -742,15 +744,15 @@ export default function ExpenseEntry() {
                               <TableRow key={row.id}>
                                 <TableCell>
                                   <Select value={row.expenseType} onValueChange={(v) => updateQuickRow(row.id, 'expenseType', v)}>
-                                    <SelectTrigger className="h-8 text-xs border-amber-200/60"><SelectValue placeholder="प्रकार" /></SelectTrigger>
+                                    <SelectTrigger className="h-8 text-xs border-amber-200/60"><SelectValue placeholder={t('expense.category')} /></SelectTrigger>
                                     <SelectContent>
                                       {expenseTypes.map((et) => (<SelectItem key={et.id} value={et.name}>{et.name} ({et.hindiName})</SelectItem>))}
                                     </SelectContent>
                                   </Select>
                                 </TableCell>
                                 <TableCell><Input type="number" value={row.amount || ''} onChange={(e) => updateQuickRow(row.id, 'amount', Number(e.target.value))} className="h-8 text-xs text-right font-mono tabular-nums border-amber-200/60" placeholder="₹0" /></TableCell>
-                                <TableCell><Input value={row.paidTo} onChange={(e) => updateQuickRow(row.id, 'paidTo', e.target.value)} className="h-8 text-xs border-amber-200/60" placeholder="नाम" /></TableCell>
-                                <TableCell><Input value={row.notes} onChange={(e) => updateQuickRow(row.id, 'notes', e.target.value)} className="h-8 text-xs border-amber-200/60" placeholder="नोट" /></TableCell>
+                                <TableCell><Input value={row.paidTo} onChange={(e) => updateQuickRow(row.id, 'paidTo', e.target.value)} className="h-8 text-xs border-amber-200/60" placeholder={t('expense.paidTo')} /></TableCell>
+                                <TableCell><Input value={row.notes} onChange={(e) => updateQuickRow(row.id, 'notes', e.target.value)} className="h-8 text-xs border-amber-200/60" placeholder={t('common.notes')} /></TableCell>
                                 <TableCell><Button variant="ghost" size="icon" className="size-7 text-red-400 hover:bg-red-50" onClick={() => removeQuickRow(row.id)}><Trash2 className="size-3" /></Button></TableCell>
                               </TableRow>
                             ))}
@@ -760,10 +762,10 @@ export default function ExpenseEntry() {
 
                       <div className="flex items-center gap-3">
                         <Button variant="outline" size="sm" className="gap-1 border-amber-200/60 text-[#8B4513] hover:bg-amber-50" onClick={addQuickRow}>
-                          <Plus className="size-3.5" /> पंक्ति जोड़ें / Add Row
+                          <Plus className="size-3.5" /> {t('common.add')}
                         </Button>
                         <Button size="sm" className="gap-1.5 bg-gradient-to-r from-[#8B4513] to-[#C4652A] text-white border-0" onClick={handleQuickSave} disabled={!quickConsignmentId}>
-                          <Save className="size-3.5" /> सेव करें / Save All
+                          <Save className="size-3.5" /> {t('common.save')} All
                         </Button>
                       </div>
                     </CardContent>
@@ -779,7 +781,7 @@ export default function ExpenseEntry() {
                 <CardHeader className="pb-3 border-b border-amber-100/40">
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-[#6B8E23]" />
-                    <CardTitle className="text-sm text-[#3D2B1F]">श्रेणी विवरण / Breakdown</CardTitle>
+                    <CardTitle className="text-sm text-[#3D2B1F]">{t('expense.categoryBreakdown')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
@@ -802,7 +804,7 @@ export default function ExpenseEntry() {
                   ))}
                   <Separator className="my-2" />
                   <div className="flex items-center justify-between px-1">
-                    <span className="text-xs font-semibold text-[#3D2B1F]">कुल / Total</span>
+                    <span className="text-xs font-semibold text-[#3D2B1F]">{t('common.total')}</span>
                     <span className="text-sm font-bold font-mono tabular-nums text-[#C4652A]">{formatINR(summary.totalExpenses)}</span>
                   </div>
                 </CardContent>
@@ -813,7 +815,7 @@ export default function ExpenseEntry() {
                 <CardHeader className="pb-3 border-b border-amber-100/40">
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-[#CD853F]" />
-                    <CardTitle className="text-sm text-[#3D2B1F]">कंसाइनमेंटवार खर्च</CardTitle>
+                    <CardTitle className="text-sm text-[#3D2B1F]">{t('challan.consignmentRef')} {t('expense.title')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-4 space-y-2.5">
@@ -843,7 +845,7 @@ export default function ExpenseEntry() {
                 <CardHeader className="pb-3 border-b border-amber-100/40">
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-[#C4652A]" />
-                    <CardTitle className="text-sm text-[#3D2B1F]">हालिया गतिविधि / Recent</CardTitle>
+                    <CardTitle className="text-sm text-[#3D2B1F]">{t('expense.expenseSummary')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">

@@ -8,6 +8,7 @@ import {
   Landmark,
   Clock,
 } from 'lucide-react'
+import { useTranslation } from '@/lib/i18n/use-translation'
 import {
   Card,
   CardContent,
@@ -64,63 +65,65 @@ const CHART_COLORS = ['#C4652A', '#D4A03C', '#8B6914', '#6B8E23', '#CD853F']
 const formatINR = (n) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 })
 
 // ── KPI Card Configurations ────────────────────────────────
-const kpiCards = [
-  {
-    label: 'Total Finance Parties',
-    sublabel: 'कुल वित्त पार्टी',
-    value: String(financeDashboardStats.totalFinanceParties),
-    change: '+1',
-    changeType: 'up',
-    icon: Users,
-    borderColor: COLORS.amberGold,
-    iconBg: 'bg-amber-100',
-    iconColor: 'text-amber-700',
-  },
-  {
-    label: 'Total Finance Amount',
-    sublabel: 'कुल वित्त राशि',
-    value: formatINR(financeDashboardStats.totalFinanceAmount),
-    change: '+10.9%',
-    changeType: 'up',
-    icon: IndianRupee,
-    borderColor: COLORS.harvestGreen,
-    iconBg: 'bg-lime-100',
-    iconColor: 'text-lime-700',
-  },
-  {
-    label: 'Pending Vaddi',
-    sublabel: 'बकाया वड्डी',
-    value: formatINR(financeDashboardStats.pendingVaddi),
-    change: '+8.2%',
-    changeType: 'up',
-    icon: TrendingUp,
-    borderColor: COLORS.saffron,
-    iconBg: 'bg-orange-100',
-    iconColor: 'text-orange-700',
-  },
-  {
-    label: 'Vaddi Paid This Month',
-    sublabel: 'इस माह वड्डी भुगतान',
-    value: formatINR(financeDashboardStats.vaddiPaidThisMonth),
-    change: '-12.4%',
-    changeType: 'down',
-    icon: Wallet,
-    borderColor: '#7C3AED',
-    iconBg: 'bg-purple-100',
-    iconColor: 'text-purple-700',
-  },
-  {
-    label: 'Recent Withdrawals',
-    sublabel: 'हालिया निकासी',
-    value: String(financeDashboardStats.recentWithdrawals),
-    change: '-1',
-    changeType: 'down',
-    icon: ArrowDownRight,
-    borderColor: '#DC2626',
-    iconBg: 'bg-red-50',
-    iconColor: 'text-red-600',
-  },
-]
+function getKpiCards(t) {
+  return [
+    {
+      label: t('finance.totalFinanceParties'),
+      sublabel: t('finance.totalFinanceParties'),
+      value: String(financeDashboardStats.totalFinanceParties),
+      change: '+1',
+      changeType: 'up',
+      icon: Users,
+      borderColor: COLORS.amberGold,
+      iconBg: 'bg-amber-100',
+      iconColor: 'text-amber-700',
+    },
+    {
+      label: t('finance.totalFinanceAmount'),
+      sublabel: t('finance.totalFinanceAmount'),
+      value: formatINR(financeDashboardStats.totalFinanceAmount),
+      change: '+10.9%',
+      changeType: 'up',
+      icon: IndianRupee,
+      borderColor: COLORS.harvestGreen,
+      iconBg: 'bg-lime-100',
+      iconColor: 'text-lime-700',
+    },
+    {
+      label: t('finance.pendingVaddi'),
+      sublabel: t('finance.pendingVaddi'),
+      value: formatINR(financeDashboardStats.pendingVaddi),
+      change: '+8.2%',
+      changeType: 'up',
+      icon: TrendingUp,
+      borderColor: COLORS.saffron,
+      iconBg: 'bg-orange-100',
+      iconColor: 'text-orange-700',
+    },
+    {
+      label: t('finance.vaddiPaidThisMonth'),
+      sublabel: t('finance.vaddiPaidThisMonth'),
+      value: formatINR(financeDashboardStats.vaddiPaidThisMonth),
+      change: '-12.4%',
+      changeType: 'down',
+      icon: Wallet,
+      borderColor: '#7C3AED',
+      iconBg: 'bg-purple-100',
+      iconColor: 'text-purple-700',
+    },
+    {
+      label: t('finance.recentWithdrawals'),
+      sublabel: t('finance.recentWithdrawals'),
+      value: String(financeDashboardStats.recentWithdrawals),
+      change: '-1',
+      changeType: 'down',
+      icon: ArrowDownRight,
+      borderColor: '#DC2626',
+      iconBg: 'bg-red-50',
+      iconColor: 'text-red-600',
+    },
+  ]
+}
 
 // ── Custom Earthy Tooltip ─────────────────────────────────
 function EarthyTooltip({
@@ -153,6 +156,7 @@ function EarthyTooltip({
 // ── Main Finance Dashboard Component ──────────────────────
 export default function FinanceDashboard() {
   const { setCurrentPage } = useAppStore()
+  const t = useTranslation()
 
   // Status badge color for finance parties
   const getStatusBadge = (party) => {
@@ -186,10 +190,10 @@ export default function FinanceDashboard() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
-            वित्त डैशबोर्ड / Finance Dashboard
+            {t('finance.dashboard')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            M/s Mahalakshmi &mdash; Finance &amp; Godi Management Overview
+            {t('app.companyName')} &mdash; {t('finance.financeAndGodiOverview')}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -224,7 +228,7 @@ export default function FinanceDashboard() {
           ROW 1: KPI SUMMARY CARDS
           ══════════════════════════════════════════════════════ */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {kpiCards.map((card) => (
+        {getKpiCards(t).map((card) => (
           <KpiCard key={card.label} config={card} />
         ))}
       </div>

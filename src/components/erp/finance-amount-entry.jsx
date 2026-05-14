@@ -31,6 +31,7 @@ import {
 
 import { financeParties, financeAmountEntries, financeVaddiWithdrawals, financeAmountWithdrawals } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -57,7 +58,7 @@ const paymentModeConfig = {
     text: 'text-emerald-700',
     border: 'border-emerald-200',
     dot: 'bg-emerald-500',
-    label: 'कैश / Cash',
+    label: 'Cash',
   },
   Bank: {
     icon: Building2,
@@ -65,7 +66,7 @@ const paymentModeConfig = {
     text: 'text-sky-700',
     border: 'border-sky-200',
     dot: 'bg-sky-500',
-    label: 'बैंक / Bank',
+    label: 'Bank',
   },
   UPI: {
     icon: QrCode,
@@ -104,6 +105,7 @@ const vaddiTypeConfig = {
 
 export default function FinanceAmountEntry() {
   const { currentUser } = useAppStore()
+  const t = useTranslation()
 
   // ── State: Entries list (mutable copy) ─────────────────────────────────
   const [entryList, setEntryList] = useState(() =>
@@ -423,16 +425,16 @@ export default function FinanceAmountEntry() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              वित्त राशि प्रविष्टि <span className="text-[#8B4513]">/</span> Finance Amount Entry
+              {t('finance.amountEntry')}
             </h1>
             <p className="text-sm text-muted-foreground">
-              मा० महालक्ष्मी &mdash; गोदी / फाइनेंस राशि प्रबंधन
+              {t('app.companyName')} — {t('finance.godifinanceManagement')}
             </p>
           </div>
         </div>
         <Badge variant="outline" className="w-fit gap-1.5 text-xs border-amber-200 text-amber-800 bg-amber-50/50 px-3 py-1.5">
           <span className="size-2 rounded-full bg-[#C4652A] animate-pulse" />
-          {summary.numEntries} प्रविष्टियाँ / Entries &middot; {formatINR(summary.totalAmount)}
+          {summary.numEntries} {t('common.entries')} &middot; {formatINR(summary.totalAmount)}
         </Badge>
       </div>
 
@@ -444,7 +446,7 @@ export default function FinanceAmountEntry() {
               <IndianRupee className="size-5 text-amber-700" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">कुल राशि / Total Amount</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.totalAmount')}</p>
               <p className="text-lg font-bold font-mono tabular-nums text-amber-800">{formatINR(summary.totalAmount)}</p>
             </div>
           </CardContent>
@@ -455,7 +457,7 @@ export default function FinanceAmountEntry() {
               <ArrowDownRight className="size-5 text-red-600" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">निकासी / Withdrawn</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.totalWithdrawn')}</p>
               <p className="text-lg font-bold font-mono tabular-nums text-red-700">{formatINR(summary.totalWithdrawn)}</p>
             </div>
           </CardContent>
@@ -466,7 +468,7 @@ export default function FinanceAmountEntry() {
               <Wallet className="size-5 text-emerald-700" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">शेष / Balance</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.balance')}</p>
               <p className="text-lg font-bold font-mono tabular-nums text-emerald-800">{formatINR(summary.currentBalance)}</p>
             </div>
           </CardContent>
@@ -477,7 +479,7 @@ export default function FinanceAmountEntry() {
               <TrendingUp className="size-5 text-sky-700" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">बकाया वड्डी / Pending Vaddi</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.pendingVaddi')}</p>
               <p className="text-lg font-bold font-mono tabular-nums text-sky-800">{formatINR(summary.pendingVaddi)}</p>
             </div>
           </CardContent>
@@ -488,7 +490,7 @@ export default function FinanceAmountEntry() {
               <PiggyBank className="size-5 text-[#3D2B1F]" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">नेट शेष / Net Balance</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.netBalance')}</p>
               <p className="text-lg font-bold font-mono tabular-nums text-[#3D2B1F]">{formatINR(summary.netBalance)}</p>
             </div>
           </CardContent>
@@ -500,11 +502,11 @@ export default function FinanceAmountEntry() {
         <TabsList className="bg-amber-50/60 border border-amber-100/60 p-1">
           <TabsTrigger value="list" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md px-4">
             <CircleDollarSign className="size-4" />
-            राशि सूची / Amount List
+            {t('finance.amountList')}
           </TabsTrigger>
           <TabsTrigger value="add" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md px-4">
             <Plus className="size-4" />
-            राशि जोड़ें / Add Amount
+            {t('finance.addAmount')}
           </TabsTrigger>
         </TabsList>
 
@@ -517,15 +519,15 @@ export default function FinanceAmountEntry() {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Filter className="size-4 text-[#8B4513]" />
-                <span className="text-sm font-semibold text-[#3D2B1F]">फ़िल्टर / Filters & Search</span>
+                <span className="text-sm font-semibold text-[#3D2B1F]">{t('finance.filters')}</span>
               </div>
               <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3">
                 <div className="w-full sm:w-auto flex-1 space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">खोजें / Search</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.search')}</Label>
                   <div className="relative">
                     <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
-                      placeholder="पार्टी, संदर्भ नंबर... / Search party, ref..."
+                      placeholder={t('finance.searchParty')}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="h-9 pl-9 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
@@ -533,13 +535,13 @@ export default function FinanceAmountEntry() {
                   </div>
                 </div>
                 <div className="w-full sm:w-[200px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">पार्टी / Party</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('finance.partyName')}</Label>
                   <Select value={filterParty} onValueChange={setFilterParty}>
                     <SelectTrigger className="h-9 border-amber-200/60">
-                      <SelectValue placeholder="सभी / All" />
+                      <SelectValue placeholder={t('common.all')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी पार्टी / All Parties</SelectItem>
+                      <SelectItem value="all">{t('common.allParties')}</SelectItem>
                       {financeParties.filter((p) => p.active).map((p) => (
                         <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
                       ))}
@@ -547,25 +549,25 @@ export default function FinanceAmountEntry() {
                   </Select>
                 </div>
                 <div className="w-full sm:w-[160px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">भुगतान / Payment Mode</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.paymentMode')}</Label>
                   <Select value={filterPaymentMode} onValueChange={setFilterPaymentMode}>
                     <SelectTrigger className="h-9 border-amber-200/60">
-                      <SelectValue placeholder="सभी / All" />
+                      <SelectValue placeholder={t('common.all')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी / All Modes</SelectItem>
-                      <SelectItem value="Cash">कैश / Cash</SelectItem>
-                      <SelectItem value="Bank">बैंक / Bank</SelectItem>
-                      <SelectItem value="UPI">UPI</SelectItem>
+                      <SelectItem value="all">{t('common.all')}</SelectItem>
+                      <SelectItem value="Cash">{t('common.cash')}</SelectItem>
+                      <SelectItem value="Bank">{t('common.bank')}</SelectItem>
+                      <SelectItem value="UPI">{t('common.upi')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="w-full sm:w-[140px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">से / From</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.from')}</Label>
                   <Input type="date" value={filterDateFrom} onChange={(e) => setFilterDateFrom(e.target.value)} className="h-9 border-amber-200/60" />
                 </div>
                 <div className="w-full sm:w-[140px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">तक / To</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.to')}</Label>
                   <Input type="date" value={filterDateTo} onChange={(e) => setFilterDateTo(e.target.value)} className="h-9 border-amber-200/60" />
                 </div>
                 <Button
@@ -580,7 +582,7 @@ export default function FinanceAmountEntry() {
                     setSearchQuery('')
                   }}
                 >
-                  <X className="size-3.5" /> साफ़ / Clear
+                  <X className="size-3.5" /> {t('common.clear')}
                 </Button>
               </div>
             </CardContent>
@@ -592,16 +594,16 @@ export default function FinanceAmountEntry() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
-                    <TableHead className="text-white font-semibold text-xs">तारीख / Date</TableHead>
-                    <TableHead className="text-white font-semibold text-xs">पार्टी / Party</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right">राशि / Amount ₹</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center">वड्डी %</TableHead>
-                    <TableHead className="text-white font-semibold text-xs">वड्डी आरंभ / Start Date</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center">वड्डी प्रकार / Type</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center">भुगतान / Mode</TableHead>
-                    <TableHead className="text-white font-semibold text-xs hidden xl:table-cell">संदर्भ / Ref No.</TableHead>
-                    <TableHead className="text-white font-semibold text-xs hidden lg:table-cell">टिप्पणी / Remarks</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center">कार्य / Actions</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('common.date')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('finance.partyName')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right">{t('common.amount')} ₹</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center">{t('finance.roiPct')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('finance.vaddiStartDate')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center">{t('finance.vaddiType')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center">{t('common.paymentMode')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs hidden xl:table-cell">{t('common.referenceNumber')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs hidden lg:table-cell">{t('common.remarks')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center">{t('common.actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -610,8 +612,8 @@ export default function FinanceAmountEntry() {
                       <TableCell colSpan={10} className="h-32 text-center text-muted-foreground">
                         <div className="flex flex-col items-center gap-2">
                           <Landmark className="size-8 text-muted-foreground/30" />
-                          <p className="text-sm">कोई प्रविष्टि नहीं मिली / No entries found</p>
-                          <p className="text-xs text-muted-foreground/60">फ़िल्टर बदलें या नयी प्रविष्टि जोड़ें</p>
+                          <p className="text-sm">{t('finance.noEntriesFound')}</p>
+                          <p className="text-xs text-muted-foreground/60">{t('finance.changeFiltersOrAddEntry')}</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -751,11 +753,11 @@ export default function FinanceAmountEntry() {
                         <div className="size-2 rounded-full bg-[#D4A03C]" />
                         <CardTitle className="text-sm text-[#3D2B1F]">
                           <Clock className="size-4 inline mr-1.5 text-[#8B4513]" />
-                          {partySummary?.party?.name || ''} &mdash; इतिहास / Timeline
+                          {partySummary?.party?.name || ''} — {t('finance.timeline')}
                         </CardTitle>
                       </div>
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <Badge variant="secondary" className="text-[10px]">{timelineData.length} घटनाएँ</Badge>
+                        <Badge variant="secondary" className="text-[10px]">{timelineData.length} {t('common.entries')}</Badge>
                         {timelineOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
                       </div>
                     </div>
@@ -767,27 +769,27 @@ export default function FinanceAmountEntry() {
                     {partySummary && (
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                         <div className="rounded-lg border border-amber-100/50 bg-amber-50/30 p-3">
-                          <p className="text-[10px] font-medium text-muted-foreground">कुल दी गई / Total Given</p>
+                          <p className="text-[10px] font-medium text-muted-foreground">{t('finance.totalGiven')}</p>
                           <p className="text-sm font-bold font-mono tabular-nums text-amber-800">{formatINR(partySummary.totalGiven)}</p>
                         </div>
                         <div className="rounded-lg border border-red-100/50 bg-red-50/30 p-3">
-                          <p className="text-[10px] font-medium text-muted-foreground">निकासी / Withdrawn</p>
+                          <p className="text-[10px] font-medium text-muted-foreground">{t('finance.totalWithdrawn')}</p>
                           <p className="text-sm font-bold font-mono tabular-nums text-red-700">{formatINR(partySummary.totalAmountWithdrawn)}</p>
                         </div>
                         <div className="rounded-lg border border-emerald-100/50 bg-emerald-50/30 p-3">
-                          <p className="text-[10px] font-medium text-muted-foreground">शेष राशि / Balance</p>
+                          <p className="text-[10px] font-medium text-muted-foreground">{t('finance.balanceAmount')}</p>
                           <p className="text-sm font-bold font-mono tabular-nums text-emerald-800">{formatINR(partySummary.balance)}</p>
                         </div>
                         <div className="rounded-lg border border-sky-100/50 bg-sky-50/30 p-3">
-                          <p className="text-[10px] font-medium text-muted-foreground">वड्डी दर / ROI</p>
+                          <p className="text-[10px] font-medium text-muted-foreground">{t('finance.roiPct')}</p>
                           <p className="text-sm font-bold font-mono tabular-nums text-sky-800">{partySummary.currentRoi}%</p>
                         </div>
                         <div className="rounded-lg border border-violet-100/50 bg-violet-50/30 p-3">
-                          <p className="text-[10px] font-medium text-muted-foreground">मासिक वड्डी / Monthly Vaddi</p>
+                          <p className="text-[10px] font-medium text-muted-foreground">{t('finance.monthlyVaddi')}</p>
                           <p className="text-sm font-bold font-mono tabular-nums text-violet-800">{formatINR(partySummary.monthlyVaddi)}</p>
                         </div>
                         <div className="rounded-lg border border-orange-100/50 bg-orange-50/30 p-3">
-                          <p className="text-[10px] font-medium text-muted-foreground">वड्डी निकासी / Vaddi Withdrawn</p>
+                          <p className="text-[10px] font-medium text-muted-foreground">{t('finance.totalVaddiWithdrawn')}</p>
                           <p className="text-sm font-bold font-mono tabular-nums text-orange-700">{formatINR(partySummary.totalVaddiWithdrawn)}</p>
                         </div>
                       </div>
@@ -800,13 +802,13 @@ export default function FinanceAmountEntry() {
                           <Phone className="size-3" /> {partySummary.party.mobile}
                         </Badge>
                         <Badge variant="outline" className="gap-1 text-[10px] bg-amber-50 text-amber-700 border-amber-200">
-                          <User className="size-3" /> संदर्भ: {partySummary.party.referencePerson}
+                          <User className="size-3" /> {t('finance.reference')}: {partySummary.party.referencePerson}
                         </Badge>
                         <Badge variant="outline" className="gap-1 text-[10px] bg-sky-50 text-sky-700 border-sky-200">
-                          <CalendarDays className="size-3" /> शुरू: {fmtDate(partySummary.party.startDate)}
+                          <CalendarDays className="size-3" /> {t('finance.startLabel')}: {fmtDate(partySummary.party.startDate)}
                         </Badge>
                         <Badge variant="outline" className={`gap-1 text-[10px] ${partySummary.party.active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
-                          <BadgeCheck className="size-3" /> {partySummary.party.active ? 'सक्रिय / Active' : 'निष्क्रिय / Inactive'}
+                          <BadgeCheck className="size-3" /> {partySummary.party.active ? t('common.active') : t('common.inactive')}
                         </Badge>
                       </div>
                     )}
@@ -819,7 +821,7 @@ export default function FinanceAmountEntry() {
                       <div className="absolute left-[11px] top-2 bottom-2 w-0.5 bg-gradient-to-b from-[#C4652A]/30 via-[#D4A03C]/20 to-[#8B4513]/10" />
                       
                       {timelineData.length === 0 ? (
-                        <p className="text-sm text-muted-foreground text-center py-4">कोई इतिहास नहीं / No history found</p>
+                        <p className="text-sm text-muted-foreground text-center py-4">{t('finance.noHistory')}</p>
                       ) : (
                         <div className="space-y-3">
                           {timelineData.map((item, idx) => {
@@ -837,19 +839,19 @@ export default function FinanceAmountEntry() {
                               dotColor = 'bg-emerald-500'
                               iconBg = 'bg-emerald-100'
                               iconColor = 'text-emerald-600'
-                              label = 'राशि दी / Amount Given'
+                              label = t('finance.amountGivenTimeline')
                               amountPrefix = '+'
                             } else if (isVaddiWithdrawal) {
                               dotColor = 'bg-sky-500'
                               iconBg = 'bg-sky-100'
                               iconColor = 'text-sky-600'
-                              label = 'वड्डी निकासी / Vaddi Withdrawal'
+                              label = t('finance.vaddiWithdrawalTimeline')
                               amountPrefix = ''
                             } else if (isAmountWithdrawal) {
                               dotColor = 'bg-red-500'
                               iconBg = 'bg-red-100'
                               iconColor = 'text-red-600'
-                              label = item.isFullSettlement ? 'पूर्ण निपटान / Full Settlement' : 'राशि निकासी / Amount Withdrawal'
+                              label = item.isFullSettlement ? t('finance.fullSettlementTimeline') : t('finance.amountWithdrawalTimeline')
                               amountPrefix = '-'
                             }
 
@@ -897,7 +899,7 @@ export default function FinanceAmountEntry() {
                                     <p className="mt-0.5 text-muted-foreground/60 text-[10px] font-mono">Ref: {item.referenceNumber}</p>
                                   )}
                                   {isAmountWithdrawal && item.remainingBalance !== undefined && (
-                                    <p className="mt-0.5 text-muted-foreground/60 text-[10px]">शेष / Remaining: {formatINR(item.remainingBalance)}</p>
+                                    <p className="mt-0.5 text-muted-foreground/60 text-[10px]">{t('finance.remainingLabel')}: {formatINR(item.remainingBalance)}</p>
                                   )}
                                 </div>
                               </div>
@@ -925,7 +927,7 @@ export default function FinanceAmountEntry() {
                 <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-amber-50/40 to-orange-50/20 rounded-t-xl">
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-[#C4652A]" />
-                    <CardTitle className="text-base text-[#3D2B1F]">राशि विवरण / Amount Entry Details</CardTitle>
+                    <CardTitle className="text-base text-[#3D2B1F]">{t('finance.amountEntry')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-5">
@@ -933,7 +935,7 @@ export default function FinanceAmountEntry() {
                     {/* Entry Date */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <CalendarDays className="size-3" /> प्रविष्टि तारीख / Entry Date <span className="text-red-400">*</span>
+                        <CalendarDays className="size-3" /> {t('finance.entryDateLabel')} <span className="text-red-400">*</span>
                       </Label>
                       <Input
                         type="date"
@@ -946,11 +948,11 @@ export default function FinanceAmountEntry() {
                     {/* Party Name */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <User className="size-3" /> पार्टी / Party Name <span className="text-red-400">*</span>
+                        <User className="size-3" /> {t('finance.partyNameLabel')} <span className="text-red-400">*</span>
                       </Label>
                       <Select value={formPartyId} onValueChange={handleFormPartyChange}>
                         <SelectTrigger className="w-full h-10 border-amber-200/60">
-                          <SelectValue placeholder="चुनें / Select Party" />
+                          <SelectValue placeholder={t('finance.selectPartyLabel')} />
                         </SelectTrigger>
                         <SelectContent>
                           {financeParties.filter((p) => p.active).map((p) => (
@@ -965,7 +967,7 @@ export default function FinanceAmountEntry() {
                       </Select>
                       {selectedFormParty && (
                         <p className="text-[11px] text-muted-foreground mt-1">
-                          {selectedFormParty.mobile} &middot; {selectedFormParty.address} &middot; संदर्भ: {selectedFormParty.referencePerson}
+                          {selectedFormParty.mobile} &middot; {selectedFormParty.address} &middot; {t('finance.reference')}: {selectedFormParty.referencePerson}
                         </p>
                       )}
                     </div>
@@ -973,7 +975,7 @@ export default function FinanceAmountEntry() {
                     {/* Amount Given — Large ₹ input */}
                     <div className="space-y-1.5 sm:col-span-2">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <IndianRupee className="size-3" /> राशि / Amount Given <span className="text-red-400">*</span>
+                        <IndianRupee className="size-3" /> {t('finance.amountGivenLabel')} <span className="text-red-400">*</span>
                       </Label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xl font-bold text-[#C4652A]">₹</span>
@@ -995,7 +997,7 @@ export default function FinanceAmountEntry() {
                     {/* Vaddi % */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <TrendingUp className="size-3" /> वड्डी % / Vaddi Rate <span className="text-[10px] text-muted-foreground/60">(स्वतः भरा / Auto-filled)</span>
+                        <TrendingUp className="size-3" /> {t('finance.vaddiRateLabel')} <span className="text-[10px] text-muted-foreground/60">({t('finance.autoFilled')})</span>
                       </Label>
                       <div className="relative">
                         <Input
@@ -1010,7 +1012,7 @@ export default function FinanceAmountEntry() {
                       </div>
                       {formRoiPct && formAmountGiven > 0 && (
                         <p className="text-[11px] text-sky-600 font-medium">
-                          मासिक वड्डी / Monthly Vaddi: {formatINR(Math.round(Number(formAmountGiven) * Number(formRoiPct) / 100))}
+                          {t('finance.monthlyVaddiLabel')}: {formatINR(Math.round(Number(formAmountGiven) * Number(formRoiPct) / 100))}
                         </p>
                       )}
                     </div>
@@ -1018,7 +1020,7 @@ export default function FinanceAmountEntry() {
                     {/* Vaddi Start Date */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <Timer className="size-3" /> वड्डी आरंभ / Vaddi Start Date
+                        <Timer className="size-3" /> {t('finance.vaddiStartLabel')}
                       </Label>
                       <Input
                         type="date"
@@ -1031,16 +1033,16 @@ export default function FinanceAmountEntry() {
                     {/* Vaddi Type */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <Clock className="size-3" /> वड्डी प्रकार / Vaddi Type <span className="text-[10px] text-muted-foreground/60">(स्वतः भरा / Auto)</span>
+                        <Clock className="size-3" /> {t('finance.vaddiType')} <span className="text-[10px] text-muted-foreground/60">({t('finance.autoFilled')})</span>
                       </Label>
                       <Select value={formVaddiType} onValueChange={setFormVaddiType}>
                         <SelectTrigger className="w-full h-10 border-amber-200/60">
-                          <SelectValue placeholder="चुनें / Select Type" />
+                          <SelectValue placeholder={t('finance.selectType')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Monthly">मासिक / Monthly</SelectItem>
-                          <SelectItem value="Quarterly">तिमाही / Quarterly</SelectItem>
-                          <SelectItem value="Custom">कस्टम / Custom</SelectItem>
+                          <SelectItem value="Monthly">{t('finance.monthlyLabel')}</SelectItem>
+                          <SelectItem value="Quarterly">{t('finance.quarterlyLabel')}</SelectItem>
+                          <SelectItem value="Custom">{t('finance.customLabel')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1048,19 +1050,19 @@ export default function FinanceAmountEntry() {
                     {/* Payment Mode */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <Wallet className="size-3" /> भुगतान प्रकार / Payment Mode <span className="text-red-400">*</span>
+                        <Wallet className="size-3" /> {t('finance.paymentTypeLabel')} <span className="text-red-400">*</span>
                       </Label>
                       <RadioGroup value={formPaymentMode} onValueChange={setFormPaymentMode} className="flex items-center gap-4 mt-1">
                         <div className="flex items-center gap-1.5">
                           <RadioGroupItem value="Cash" id="pm-cash" className="text-[#C4652A] border-amber-300" />
                           <Label htmlFor="pm-cash" className="text-xs font-medium flex items-center gap-1 cursor-pointer">
-                            <Banknote className="size-3.5 text-emerald-600" /> कैश
+                            <Banknote className="size-3.5 text-emerald-600" /> {t('finance.cashLabel')}
                           </Label>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <RadioGroupItem value="Bank" id="pm-bank" className="text-[#C4652A] border-amber-300" />
                           <Label htmlFor="pm-bank" className="text-xs font-medium flex items-center gap-1 cursor-pointer">
-                            <Building2 className="size-3.5 text-sky-600" /> बैंक
+                            <Building2 className="size-3.5 text-sky-600" /> {t('finance.bankLabel')}
                           </Label>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -1075,29 +1077,29 @@ export default function FinanceAmountEntry() {
                     {/* Reference Number */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <Hash className="size-3" /> संदर्भ नंबर / Reference Number
+                        <Hash className="size-3" /> {t('common.referenceNumber')}
                       </Label>
                       <Input
                         value={formReferenceNumber}
                         onChange={(e) => setFormReferenceNumber(e.target.value)}
                         className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
-                        placeholder="NEFT/RTGS/UPI ट्रांजैक्शन नंबर"
+                        placeholder={t('common.referenceNumber')}
                       />
                       {formPaymentMode === 'Cash' && (
-                        <p className="text-[10px] text-muted-foreground/60">कैश भुगतान में संदर्भ नंबर वैकल्पिक / Optional for cash</p>
+                        <p className="text-[10px] text-muted-foreground/60">{t('finance.optionalForCash')}</p>
                       )}
                     </div>
 
                     {/* Remarks */}
                     <div className="space-y-1.5 sm:col-span-2">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <StickyNote className="size-3" /> टिप्पणी / Remarks
+                        <StickyNote className="size-3" /> {t('common.remarks')}
                       </Label>
                       <Textarea
                         value={formRemarks}
                         onChange={(e) => setFormRemarks(e.target.value)}
                         className="min-h-[80px] border-amber-200/60 focus-visible:ring-[#C4652A]/30"
-                        placeholder="अतिरिक्त जानकारी... / Additional notes..."
+                        placeholder={t('finance.additionalNotes')}
                       />
                     </div>
                   </div>
@@ -1109,10 +1111,10 @@ export default function FinanceAmountEntry() {
                       onClick={handleAddEntry}
                       disabled={!formPartyId || !formAmountGiven}
                     >
-                      <Save className="size-4" /> सेव करें / Save
+                      <Save className="size-4" /> {t('common.save')}
                     </Button>
                     <Button variant="outline" className="border-amber-200/60 text-[#8B4513] hover:bg-amber-50 h-10" onClick={resetForm}>
-                      रीसेट / Reset
+                      {t('common.reset')}
                     </Button>
                   </div>
                 </CardContent>
@@ -1126,7 +1128,7 @@ export default function FinanceAmountEntry() {
                 <CardHeader className="pb-3 border-b border-amber-100/40">
                   <div className="flex items-center gap-2">
                     <Eye className="size-4 text-[#C4652A]" />
-                    <CardTitle className="text-sm text-[#3D2B1F]">लाइव पूर्वावलोकन / Live Preview</CardTitle>
+                    <CardTitle className="text-sm text-[#3D2B1F]">{t('finance.livePreview')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
@@ -1144,21 +1146,21 @@ export default function FinanceAmountEntry() {
                       <Separator className="bg-amber-100/50" />
                       <div className="space-y-2">
                         <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground">प्रविष्टि तारीख / Date</span>
+                          <span className="text-muted-foreground">{t('finance.dateLabel')}</span>
                           <span className="font-medium">{fmtDate(formEntryDate)}</span>
                         </div>
                         <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground">राशि / Amount</span>
+                          <span className="text-muted-foreground">{t('finance.amountLabel')}</span>
                           <span className="font-bold font-mono tabular-nums text-[#3D2B1F] text-base">
                             {formAmountGiven > 0 ? formatINR(Number(formAmountGiven)) : '₹0'}
                           </span>
                         </div>
                         <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground">वड्डी / Vaddi Rate</span>
+                          <span className="text-muted-foreground">{t('finance.vaddiLabel')}</span>
                           <span className="font-semibold text-amber-700">{formRoiPct || '0'}% {formVaddiType ? `(${formVaddiType})` : ''}</span>
                         </div>
                         <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground">मासिक वड्डी / Monthly</span>
+                          <span className="text-muted-foreground">{t('finance.monthlyLabel')}</span>
                           <span className="font-semibold font-mono tabular-nums text-sky-700">
                             {formAmountGiven > 0 && formRoiPct > 0
                               ? formatINR(Math.round(Number(formAmountGiven) * Number(formRoiPct) / 100))
@@ -1166,16 +1168,16 @@ export default function FinanceAmountEntry() {
                           </span>
                         </div>
                         <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground">वड्डी आरंभ / Start</span>
+                          <span className="text-muted-foreground">{t('finance.startLabel')}</span>
                           <span className="font-medium">{fmtDate(formVaddiStartDate || formEntryDate)}</span>
                         </div>
                         <div className="flex justify-between text-xs items-center">
-                          <span className="text-muted-foreground">भुगतान / Mode</span>
+                          <span className="text-muted-foreground">{t('finance.modeLabel')}</span>
                           <PaymentModeBadge mode={formPaymentMode} />
                         </div>
                         {formReferenceNumber && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground">संदर्भ / Ref</span>
+                            <span className="text-muted-foreground">{t('finance.refLabel')}</span>
                             <span className="font-mono text-[11px]">{formReferenceNumber}</span>
                           </div>
                         )}
@@ -1184,22 +1186,22 @@ export default function FinanceAmountEntry() {
                         <>
                           <Separator className="bg-amber-100/50" />
                           <div className="rounded-lg bg-gradient-to-r from-[#3D2B1F]/5 to-[#8B4513]/5 p-3 border border-[#3D2B1F]/10">
-                            <p className="text-[10px] font-semibold text-[#3D2B1F]/70 mb-1">वड्डी अनुमान / Vaddi Estimate</p>
+                            <p className="text-[10px] font-semibold text-[#3D2B1F]/70 mb-1">{t('finance.vaddiEstimate')}</p>
                             <div className="grid grid-cols-2 gap-2 text-[11px]">
                               <div>
-                                <span className="text-muted-foreground">मासिक:</span>
+                                <span className="text-muted-foreground">{t('finance.monthlyLabel')}:</span>
                                 <span className="font-bold font-mono ml-1">{formatINR(Math.round(Number(formAmountGiven) * Number(formRoiPct) / 100))}</span>
                               </div>
                               <div>
-                                <span className="text-muted-foreground">तिमाही:</span>
+                                <span className="text-muted-foreground">{t('finance.quarterlyLabel')}:</span>
                                 <span className="font-bold font-mono ml-1">{formatINR(Math.round(Number(formAmountGiven) * Number(formRoiPct) / 100 * 3))}</span>
                               </div>
                               <div>
-                                <span className="text-muted-foreground">अर्धवार्षिक:</span>
+                                <span className="text-muted-foreground">{t('finance.halfYearly')}:</span>
                                 <span className="font-bold font-mono ml-1">{formatINR(Math.round(Number(formAmountGiven) * Number(formRoiPct) / 100 * 6))}</span>
                               </div>
                               <div>
-                                <span className="text-muted-foreground">वार्षिक:</span>
+                                <span className="text-muted-foreground">{t('finance.annual')}:</span>
                                 <span className="font-bold font-mono ml-1">{formatINR(Math.round(Number(formAmountGiven) * Number(formRoiPct) / 100 * 12))}</span>
                               </div>
                             </div>
@@ -1210,7 +1212,7 @@ export default function FinanceAmountEntry() {
                   ) : (
                     <div className="flex flex-col items-center justify-center py-6 text-muted-foreground">
                       <Landmark className="size-10 text-muted-foreground/20 mb-2" />
-                      <p className="text-xs text-center">पार्टी चुनें / Select a party to see preview</p>
+                      <p className="text-xs text-center">{t('finance.selectPartyPreview')}</p>
                     </div>
                   )}
                 </CardContent>
@@ -1223,7 +1225,7 @@ export default function FinanceAmountEntry() {
                     <div className="flex items-center gap-2">
                       <FileText className="size-4 text-[#8B4513]" />
                       <CardTitle className="text-xs text-[#3D2B1F]">
-                        इस पार्टी की मौजूदा प्रविष्टियाँ / Existing Entries
+                        {t('finance.existingEntries')}
                       </CardTitle>
                     </div>
                   </CardHeader>
@@ -1231,7 +1233,7 @@ export default function FinanceAmountEntry() {
                     {(() => {
                       const partyEntries = entryList.filter((e) => e.partyId === formPartyId)
                       if (partyEntries.length === 0) {
-                        return <p className="text-xs text-muted-foreground text-center py-2">कोई प्रविष्टि नहीं / No entries</p>
+                        return <p className="text-xs text-muted-foreground text-center py-2">{t('finance.noEntries')}</p>
                       }
                       const totalForParty = partyEntries.reduce((s, e) => s + e.amountGiven, 0)
                       return (
@@ -1247,7 +1249,7 @@ export default function FinanceAmountEntry() {
                           ))}
                           <Separator className="bg-amber-100/40" />
                           <div className="flex items-center justify-between text-xs font-bold">
-                            <span className="text-[#8B4513]">कुल / Total</span>
+                            <span className="text-[#8B4513]">{t('finance.totalLabel')}</span>
                             <span className="font-mono tabular-nums text-[#3D2B1F]">{formatINR(totalForParty)}</span>
                           </div>
                         </div>

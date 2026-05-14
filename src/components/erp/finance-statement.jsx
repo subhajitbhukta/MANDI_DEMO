@@ -24,6 +24,7 @@ import {
   financeParties, financeAmountEntries, financeVaddiWithdrawals, financeAmountWithdrawals,
 } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DESIGN SYSTEM CONSTANTS
@@ -104,32 +105,32 @@ const vaddiTypeBadge = (type) => {
   )
 }
 
-const statusBadge = (active) => {
+const statusBadge = (active, t) => {
   if (active) {
     return (
       <Badge className="gap-1 text-[10px] font-medium px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-50">
-        <CheckCircle2 className="size-3" /> सक्रिय / Active
+        <CheckCircle2 className="size-3" /> {t('common.active')}
       </Badge>
     )
   }
   return (
     <Badge className="gap-1 text-[10px] font-medium px-2.5 py-0.5 bg-red-50 text-red-600 border border-red-200 hover:bg-red-50">
-      <AlertCircle className="size-3" /> बंद / Closed
+      <AlertCircle className="size-3" /> {t('common.closed')}
     </Badge>
   )
 }
 
-const withdrawalTypeBadge = (isFull) => {
+const withdrawalTypeBadge = (isFull, t) => {
   if (isFull) {
     return (
       <Badge className="gap-1 text-[10px] font-medium px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 hover:bg-red-50">
-        पूर्ण / Full
+        {t('common.full')}
       </Badge>
     )
   }
   return (
     <Badge className="gap-1 text-[10px] font-medium px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-50">
-      आंशिक / Partial
+      {t('common.partial')}
     </Badge>
   )
 }
@@ -225,6 +226,7 @@ const generateVaddiAccrual = (partyId) => {
 // ═══════════════════════════════════════════════════════════════════════════
 
 function SectionHeader({ icon: Icon, label, color = COLORS.primary, count, children }) {
+  const t = useTranslation()
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2.5">
@@ -237,7 +239,7 @@ function SectionHeader({ icon: Icon, label, color = COLORS.primary, count, child
         <div>
           <h3 className="text-sm font-bold text-foreground/90">{label}</h3>
           {count !== undefined && (
-            <p className="text-[10px] text-muted-foreground">{count} प्रविष्टियाँ / entries</p>
+            <p className="text-[10px] text-muted-foreground">{count} {t('common.entries')}</p>
           )}
         </div>
       </div>
@@ -295,6 +297,7 @@ function EmptyState({ icon: Icon, message }) {
 
 export default function FinanceStatement() {
   const { currentUser } = useAppStore()
+  const t = useTranslation()
   const printRef = useRef(null)
 
   const [selectedPartyId, setSelectedPartyId] = useState(financeParties[0]?.id || '')
@@ -355,7 +358,7 @@ export default function FinanceStatement() {
     // Simulate PDF export
     const toast = document.createElement('div')
     toast.className = 'fixed top-4 right-4 z-[9999] flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-lg animate-in fade-in slide-in-from-top-2'
-    toast.innerHTML = '<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> PDF एक्सपोर्ट तैयार हो रहा है... / PDF export preparing...'
+    toast.innerHTML = `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ${t('finance.pdfExportPreparing')}`
     document.body.appendChild(toast)
     setTimeout(() => {
       toast.style.opacity = '0'
@@ -368,7 +371,7 @@ export default function FinanceStatement() {
     // Simulate Excel export
     const toast = document.createElement('div')
     toast.className = 'fixed top-4 right-4 z-[9999] flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-lg animate-in fade-in slide-in-from-top-2'
-    toast.innerHTML = '<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Excel एक्सपोर्ट तैयार हो रहा है... / Excel export preparing...'
+    toast.innerHTML = `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ${t('finance.excelExportPreparing')}`
     document.body.appendChild(toast)
     setTimeout(() => {
       toast.style.opacity = '0'
@@ -393,10 +396,10 @@ export default function FinanceStatement() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              वित्त पार्टी विवरण <span className="text-[#8B4513]">/</span> Finance Party Statement
+              {t('finance.statement')}
             </h1>
             <p className="text-sm text-muted-foreground">
-              मा० महालक्ष्मी ऑनियन कमीशन &mdash; वित्तीय विवरण
+              {t('app.companyName')} — {t('finance.financialStatement')}
             </p>
           </div>
         </div>
@@ -406,7 +409,7 @@ export default function FinanceStatement() {
           <div className="w-[260px]">
             <Select value={selectedPartyId} onValueChange={setSelectedPartyId}>
               <SelectTrigger className="w-full border-amber-200/60 focus-visible:ring-[#C4652A]/30 bg-white">
-                <SelectValue placeholder="पार्टी चुनें / Select Party" />
+                <SelectValue placeholder={t('common.selectParty')} />
               </SelectTrigger>
               <SelectContent>
                 {financeParties.map((p) => (
@@ -424,7 +427,7 @@ export default function FinanceStatement() {
             className="gap-1.5 text-xs border-amber-200 text-amber-800 bg-amber-50/50 px-3 py-1.5"
           >
             <span className="size-2 rounded-full bg-[#C4652A] animate-pulse" />
-            {party?.active ? 'सक्रिय / Active' : 'बंद / Closed'}
+            {party?.active ? t('common.active') : t('common.closed')}
           </Badge>
         </div>
       </div>
@@ -433,19 +436,19 @@ export default function FinanceStatement() {
       <div className="hidden print:block print:mb-6">
         <div className="text-center border-b-2 border-[#3D2B1F] pb-4 mb-4">
           <h1 className="text-xl font-extrabold text-[#3D2B1F]">
-            मा० महालक्ष्मी ऑनियन कमीशन
+            {t('app.companyName')}
           </h1>
-          <p className="text-sm text-[#8B4513]">M/s Mahalakshmi Onion Commission</p>
+          <p className="text-sm text-[#8B4513]">{t('app.companyName')}</p>
           <p className="text-xs text-gray-600 mt-1">
-            APMC Market Yard, Nasik &mdash; Maharashtra
+            {t('app.address')}
           </p>
           <Separator className="my-3 bg-[#3D2B1F]/30" />
           <h2 className="text-lg font-bold text-[#3D2B1F]">
-            वित्त पार्टी विवरण / Finance Party Statement
+            {t('finance.financePartyStatement')}
           </h2>
           <p className="text-xs text-gray-500 mt-1">
-            पार्टी: {party?.name} &middot; मोबाइल: {party?.mobile} &middot;
-            तारीख: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
+            {t('finance.partyLabel')}: {party?.name} &middot; {t('finance.mobile')}: {party?.mobile} &middot;
+            {t('common.date')}: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
           </p>
         </div>
       </div>
@@ -460,10 +463,10 @@ export default function FinanceStatement() {
               <div className="flex items-center gap-2.5">
                 <div className="size-2.5 rounded-full bg-[#C4652A]" />
                 <CardTitle className="text-base text-[#3D2B1F]">
-                  पार्टी विवरण / Party Information
+                  {t('finance.partyInformation')}
                 </CardTitle>
               </div>
-              {statusBadge(party.active)}
+              {statusBadge(party.active, t)}
             </div>
           </CardHeader>
           <CardContent className="pt-5 print:pt-3">
@@ -471,56 +474,56 @@ export default function FinanceStatement() {
               {/* Name */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <User className="size-3" /> नाम / Name
+                  <User className="size-3" /> {t('finance.name')}
                 </div>
                 <p className="text-sm font-bold text-foreground/90">{party.name}</p>
               </div>
               {/* Mobile */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <Phone className="size-3" /> मोबाइल / Mobile
+                  <Phone className="size-3" /> {t('finance.mobile')}
                 </div>
                 <p className="text-sm font-bold font-mono text-foreground/90">{party.mobile}</p>
               </div>
               {/* Address */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <MapPin className="size-3" /> पता / Address
+                  <MapPin className="size-3" /> {t('finance.address')}
                 </div>
                 <p className="text-sm font-medium text-foreground/80">{party.address}</p>
               </div>
               {/* Reference Person */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <Users className="size-3" /> संदर्भ / Reference
+                  <Users className="size-3" /> {t('finance.reference')}
                 </div>
                 <p className="text-sm font-medium text-foreground/80">{party.referencePerson}</p>
               </div>
               {/* Start Date */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <CalendarDays className="size-3" /> आरंभ तारीख / Start Date
+                  <CalendarDays className="size-3" /> {t('finance.startDate')}
                 </div>
                 <p className="text-sm font-medium text-foreground/80">{formatDateFull(party.startDate)}</p>
               </div>
               {/* Vaddi % */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <Percent className="size-3" /> वड्डी % / Vaddi %
+                  <Percent className="size-3" /> {t('finance.vaddiPct')}
                 </div>
                 <p className="text-sm font-bold text-[#C4652A]">{party.roiPct}%</p>
               </div>
               {/* Vaddi Type */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <Tag className="size-3" /> वड्डी प्रकार / Vaddi Type
+                  <Tag className="size-3" /> {t('finance.vaddiType')}
                 </div>
                 <div>{vaddiTypeBadge(party.vaddiType)}</div>
               </div>
               {/* Remarks */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <Info className="size-3" /> टिप्पणी / Remarks
+                  <Info className="size-3" /> {t('common.remarks')}
                 </div>
                 <p className="text-sm font-medium text-foreground/80">{party.remarks || '—'}</p>
               </div>
@@ -536,27 +539,27 @@ export default function FinanceStatement() {
         <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-emerald-50/30 to-amber-50/20 print:bg-gray-50">
           <SectionHeader
             icon={Wallet}
-            label="राशि प्रविष्टियाँ / Amount Entries"
+            label={t('finance.amountEntries')}
             color={COLORS.accent}
             count={amountEntries.length}
           />
         </CardHeader>
         <CardContent className="pt-0 print:pt-0">
           {amountEntries.length === 0 ? (
-            <EmptyState icon={Wallet} message="कोई राशि प्रविष्टि नहीं / No amount entries found" />
+            <EmptyState icon={Wallet} message={t('finance.noAmountEntries')} />
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513] print:bg-gray-200 print:text-black">
                     <TableHead className="text-white font-semibold text-xs print:text-black">#</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">तारीख / Date</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">राशि / Amount</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">वड्डी आरंभ / Vaddi Start</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center print:text-black">वड्डी %</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">भुगतान / Payment Mode</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">संदर्भ / Reference</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black hidden lg:table-cell">टिप्पणी / Remarks</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.date')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">{t('common.amount')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('finance.vaddiStartDate')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center print:text-black">{t('finance.vaddiPct')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.paymentMode')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.referenceNumber')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black hidden lg:table-cell">{t('common.remarks')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -596,7 +599,7 @@ export default function FinanceStatement() {
                   {/* Total row */}
                   <TableRow className="bg-gradient-to-r from-amber-50/60 to-orange-50/40 font-bold print:bg-gray-100">
                     <TableCell colSpan={2} className="text-xs font-bold text-[#3D2B1F]">
-                      कुल / Total
+                      {t('common.total')}
                     </TableCell>
                     <TableCell className="text-right">
                       <span className="text-base font-extrabold font-mono tabular-nums text-[#C4652A]">
@@ -619,25 +622,25 @@ export default function FinanceStatement() {
         <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-amber-50/40 to-yellow-50/20 print:bg-gray-50">
           <SectionHeader
             icon={TrendingUp}
-            label="वड्डी जोडी गई / Vaddi Added"
+            label={t('finance.vaddiAdded')}
             color={COLORS.gold}
             count={vaddiAccruals.length}
           />
         </CardHeader>
         <CardContent className="pt-0 print:pt-0">
           {vaddiAccruals.length === 0 ? (
-            <EmptyState icon={TrendingUp} message="कोई वड्डी अभिलेख नहीं / No vaddi accrual records" />
+            <EmptyState icon={TrendingUp} message={t('finance.noVaddiAccrualRecords')} />
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513] print:bg-gray-200 print:text-black">
                     <TableHead className="text-white font-semibold text-xs print:text-black">#</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">महीना / Month</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">शेष / Balance</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center print:text-black">वड्डी %</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">वड्डी राशि / Vaddi Amt</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center print:text-black">स्थिति / Status</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.date')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">{t('finance.balance')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center print:text-black">{t('finance.vaddiPct')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">{t('finance.vaddi')} {t('common.amount')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center print:text-black">{t('common.status')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -680,9 +683,9 @@ export default function FinanceStatement() {
                         <TableCell className="text-center">
                           <Badge variant="outline" className={`gap-1 text-[10px] font-medium px-2 py-0.5 ${statusStyle}`}>
                             <StatusIcon className="size-3" />
-                            {acc.status === 'Paid' ? 'भुगतान / Paid' :
-                             acc.status === 'Partially Paid' ? 'आंशिक / Partial' :
-                             'जमा / Accrued'}
+                            {acc.status === 'Paid' ? t('common.paid') :
+                             acc.status === 'Partially Paid' ? t('finance.partiallyPaid') :
+                             t('finance.accrued')}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -691,7 +694,7 @@ export default function FinanceStatement() {
                   {/* Total row */}
                   <TableRow className="bg-gradient-to-r from-amber-50/60 to-yellow-50/40 font-bold print:bg-gray-100">
                     <TableCell colSpan={4} className="text-xs font-bold text-[#3D2B1F]">
-                      कुल वड्डी / Total Vaddi Added
+                      {t('finance.totalVaddiAdded')}
                     </TableCell>
                     <TableCell className="text-right">
                       <span className="text-base font-extrabold font-mono tabular-nums text-[#D4A03C]">
@@ -714,24 +717,24 @@ export default function FinanceStatement() {
         <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-sky-50/30 to-amber-50/20 print:bg-gray-50">
           <SectionHeader
             icon={CircleDollarSign}
-            label="वड्डी निकासी / Vaddi Withdrawals"
+            label={t('finance.vaddiWithdrawals')}
             color="#2563EB"
             count={vaddiWithdrawals.length}
           />
         </CardHeader>
         <CardContent className="pt-0 print:pt-0">
           {vaddiWithdrawals.length === 0 ? (
-            <EmptyState icon={CircleDollarSign} message="कोई वड्डी निकासी नहीं / No vaddi withdrawals" />
+            <EmptyState icon={CircleDollarSign} message={t('finance.noVaddiWithdrawals')} />
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513] print:bg-gray-200 print:text-black">
                     <TableHead className="text-white font-semibold text-xs print:text-black">#</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">तारीख / Date</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">वड्डी राशि / Vaddi Amount</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">भुगतान / Payment Mode</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">टिप्पणी / Remarks</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.date')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">{t('finance.vaddi')} {t('common.amount')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.paymentMode')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.remarks')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -760,7 +763,7 @@ export default function FinanceStatement() {
                   {/* Total row */}
                   <TableRow className="bg-gradient-to-r from-sky-50/60 to-amber-50/40 font-bold print:bg-gray-100">
                     <TableCell colSpan={2} className="text-xs font-bold text-[#3D2B1F]">
-                      कुल वड्डी भुगतान / Total Vaddi Paid
+                      {t('finance.totalVaddiPaid')}
                     </TableCell>
                     <TableCell className="text-right">
                       <span className="text-base font-extrabold font-mono tabular-nums text-sky-700">
@@ -783,26 +786,26 @@ export default function FinanceStatement() {
         <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-red-50/30 to-amber-50/20 print:bg-gray-50">
           <SectionHeader
             icon={ArrowDownRight}
-            label="राशि निकासी / Amount Withdrawals"
+            label={t('finance.amountWithdrawals')}
             color="#DC2626"
             count={amountWithdrawals.length}
           />
         </CardHeader>
         <CardContent className="pt-0 print:pt-0">
           {amountWithdrawals.length === 0 ? (
-            <EmptyState icon={ArrowDownRight} message="कोई राशि निकासी नहीं / No amount withdrawals" />
+            <EmptyState icon={ArrowDownRight} message={t('finance.noAmountWithdrawals')} />
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513] print:bg-gray-200 print:text-black">
                     <TableHead className="text-white font-semibold text-xs print:text-black">#</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">तारीख / Date</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">निकासी / Amount</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">शेष / Remaining</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center print:text-black">प्रकार / Type</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black">भुगतान / Payment Mode</TableHead>
-                    <TableHead className="text-white font-semibold text-xs print:text-black hidden lg:table-cell">नोट्स / Notes</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.date')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">{t('finance.amountWithdrawn')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right print:text-black">{t('finance.remainingBalance')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center print:text-black">{t('finance.vaddiType')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black">{t('common.paymentMode')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs print:text-black hidden lg:table-cell">{t('common.notes')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -828,7 +831,7 @@ export default function FinanceStatement() {
                         </span>
                       </TableCell>
                       <TableCell className="text-center">
-                        {withdrawalTypeBadge(aw.isFullSettlement)}
+                        {withdrawalTypeBadge(aw.isFullSettlement, t)}
                       </TableCell>
                       <TableCell>{paymentModeBadge(aw.paymentMode)}</TableCell>
                       <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate hidden lg:table-cell">
@@ -839,7 +842,7 @@ export default function FinanceStatement() {
                   {/* Total row */}
                   <TableRow className="bg-gradient-to-r from-red-50/40 to-amber-50/30 font-bold print:bg-gray-100">
                     <TableCell colSpan={2} className="text-xs font-bold text-[#3D2B1F]">
-                      कुल निकासी / Total Withdrawn
+                      {t('finance.totalWithdrawn')}
                     </TableCell>
                     <TableCell className="text-right">
                       <span className="text-base font-extrabold font-mono tabular-nums text-red-700">
@@ -862,47 +865,47 @@ export default function FinanceStatement() {
         <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-[#3D2B1F]/5 to-[#8B4513]/5 print:bg-gray-50">
           <SectionHeader
             icon={Scale}
-            label="शेष सारांश / Balance Summary"
+            label={t('finance.balanceSummary')}
             color={COLORS.dark}
           />
         </CardHeader>
         <CardContent className="pt-4 print:pt-3">
           <div className="space-y-2 bg-gradient-to-br from-amber-50/30 to-orange-50/20 rounded-xl p-3 print:bg-gray-50">
             <SummaryRow
-              label="आरंभिक शेष / Opening Balance"
+              label={t('finance.openingBalance')}
               value={formatINR(0)}
               icon={CircleDot}
               color="#6B7280"
             />
             <Separator className="bg-amber-200/40 print:bg-gray-300" />
             <SummaryRow
-              label="कुल राशि दी / Total Amount Given"
+              label={t('finance.totalAmountGiven')}
               value={formatINR(summary.totalAmountGiven)}
               icon={ArrowUpRight}
               color={COLORS.accent}
             />
             <SummaryRow
-              label="कुल वड्डी जमा / Total Vaddi Added"
+              label={t('finance.totalVaddiAdded')}
               value={formatINR(summary.totalVaddiAdded)}
               icon={TrendingUp}
               color={COLORS.gold}
             />
             <Separator className="bg-amber-200/40 print:bg-gray-300" />
             <SummaryRow
-              label="कुल वड्डी भुगतान / Total Vaddi Paid"
+              label={t('finance.totalVaddiPaid')}
               value={formatINR(summary.totalVaddiPaid)}
               icon={CheckCircle2}
               color="#2563EB"
             />
             <SummaryRow
-              label="राशि निकासी / Amount Withdrawn"
+              label={t('finance.amountWithdrawn')}
               value={formatINR(summary.totalAmountWithdrawn)}
               icon={ArrowDownRight}
               color="#DC2626"
             />
             <Separator className="bg-[#3D2B1F]/20 print:bg-gray-400" />
             <SummaryRow
-              label="बंद शेष / Closing Balance"
+              label={t('finance.closingBalance')}
               value={formatINR(summary.closingBalance)}
               icon={Wallet}
               color={COLORS.dark}
@@ -911,7 +914,7 @@ export default function FinanceStatement() {
             />
             {summary.pendingVaddi > 0 && (
               <SummaryRow
-                label="बकाया वड्डी / Pending Vaddi"
+                label={t('finance.pendingVaddiBalance')}
                 value={formatINR(summary.pendingVaddi)}
                 icon={Clock}
                 color="#D97706"
@@ -930,7 +933,7 @@ export default function FinanceStatement() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/70 mr-2">
               <Receipt className="size-4 text-amber-600" />
-              कार्य / Actions
+              {t('common.actions')}
             </span>
             <div className="h-5 w-px bg-amber-200/60 hidden sm:block" />
             <div className="flex flex-wrap gap-2.5">
@@ -940,7 +943,7 @@ export default function FinanceStatement() {
                 onClick={handlePrint}
               >
                 <Printer className="size-4" />
-                प्रिंट / Print Statement
+                {t('common.print')} {t('finance.statement')}
               </Button>
               <Button
                 variant="outline"
@@ -948,7 +951,7 @@ export default function FinanceStatement() {
                 onClick={handlePdfExport}
               >
                 <Download className="size-4" />
-                PDF एक्सपोर्ट
+                PDF {t('common.export')}
               </Button>
               <Button
                 variant="outline"
@@ -956,7 +959,7 @@ export default function FinanceStatement() {
                 onClick={handleExcelExport}
               >
                 <FileSpreadsheet className="size-4" />
-                Excel एक्सपोर्ट
+                Excel {t('common.export')}
               </Button>
             </div>
           </div>
@@ -970,18 +973,18 @@ export default function FinanceStatement() {
         <div className="flex justify-between mt-12">
           <div className="text-center">
             <div className="border-t border-gray-400 w-48 pt-2">
-              <p className="text-xs text-gray-600">पार्टी हस्ताक्षर / Party Signature</p>
+              <p className="text-xs text-gray-600">{t('finance.partySignature')}</p>
             </div>
           </div>
           <div className="text-center">
             <div className="border-t border-gray-400 w-48 pt-2">
-              <p className="text-xs text-gray-600">अधिकृत हस्ताक्षर / Authorized Signature</p>
+              <p className="text-xs text-gray-600">{t('finance.authorizedSignature')}</p>
             </div>
           </div>
         </div>
         <p className="text-center text-[10px] text-gray-400 mt-6">
-          यह विवरण केवल सूचना के लिए है / This statement is for information purposes only &mdash;
-          मा० महालक्ष्मी ऑनियन कमीशन, APMC Market Yard, Nasik
+          {t('finance.statementDisclaimer')} &mdash;
+          {t('app.companyName')}, {t('app.address')}
         </p>
       </div>
     </div>

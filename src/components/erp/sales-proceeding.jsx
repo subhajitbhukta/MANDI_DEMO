@@ -60,6 +60,7 @@ import {
 
 import { suppliers, consignments, challans, expenses } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Color Constants ─────────────────────────────────────────
 const C = {
@@ -138,6 +139,7 @@ function TransportField({
 // ── Main Component ──────────────────────────────────────────
 export default function SalesProceeding() {
   const { selectedConsignment } = useAppStore()
+  const t = useTranslation()
 
   // Filter state
   const [selectedSupplierId, setSelectedSupplierId] = useState('SUP001')
@@ -221,13 +223,13 @@ export default function SalesProceeding() {
       const actual = totalAmount - bhadee
       // Hindi names from grades
       const hindiMap = {
-        A: 'ए',
-        P: 'पी',
-        I: 'आई',
-        M: 'एम',
-        SADA: 'सादा',
-        LA: 'ला',
-        Damage: 'खराब',
+        A: t('challan.grade') + ' A',
+        P: t('challan.grade') + ' P',
+        I: t('challan.grade') + ' I',
+        M: t('challan.grade') + ' M',
+        SADA: t('challan.grade') + ' SADA',
+        LA: t('challan.grade') + ' LA',
+        Damage: t('stock.stockOut'),
       }
       return {
         grade: g.grade,
@@ -270,20 +272,20 @@ export default function SalesProceeding() {
       expenseMap[e.expenseType] = (expenseMap[e.expenseType] || 0) + e.amount
     }
     const allExpenseItems = [
-      { key: 'Transport', en: 'Truck Freight', hi: 'ट्रक फ्रेट' },
-      { key: 'Railway', en: 'Railway Freight', hi: 'रेल्वे फ्रेट' },
-      { key: 'Under Charged', en: 'Under Charged', hi: 'अंडर चार्ज्ड' },
-      { key: 'Demurrage', en: 'Demurrage', hi: 'डिम्मरेज' },
-      { key: 'Station Commission', en: 'Station Commission', hi: 'स्टेशन कमी' },
-      { key: 'Packing', en: 'Packet Charge', hi: 'पैकेट चार्ज' },
-      { key: 'Sutti', en: 'Sutti Charge', hi: 'सुत्ती चार्ज' },
-      { key: 'Charity', en: 'Charity', hi: 'चैरिटी' },
-      { key: 'Clerk', en: 'Clerk Charge', hi: 'क्लर्क चार्ज' },
-      { key: 'Loading', en: 'Loading Lorry', hi: 'लोडिंग लॉरी' },
-      { key: 'Clearing', en: 'Clearing Charge', hi: 'क्लियरिंग चार्ज' },
-      { key: 'Unloading', en: 'Unloading Colly', hi: 'अनलोडिंग कॉली' },
-      { key: 'Advance', en: 'Advance', hi: 'एडवांस' },
-      { key: 'Commission', en: 'Commission', hi: 'कमीशन' },
+      { key: 'Transport', en: 'Truck Freight', hi: t('expense.transport') },
+      { key: 'Railway', en: 'Railway Freight', hi: t('expense.transport') },
+      { key: 'Under Charged', en: 'Under Charged', hi: t('expense.category') },
+      { key: 'Demurrage', en: 'Demurrage', hi: t('expense.category') },
+      { key: 'Station Commission', en: 'Station Commission', hi: t('challan.commission') },
+      { key: 'Packing', en: 'Packet Charge', hi: t('expense.category') },
+      { key: 'Sutti', en: 'Sutti Charge', hi: t('expense.category') },
+      { key: 'Charity', en: 'Charity', hi: t('expense.category') },
+      { key: 'Clerk', en: 'Clerk Charge', hi: t('expense.category') },
+      { key: 'Loading', en: 'Loading Lorry', hi: t('expense.transport') },
+      { key: 'Clearing', en: 'Clearing Charge', hi: t('expense.category') },
+      { key: 'Unloading', en: 'Unloading Colly', hi: t('expense.transport') },
+      { key: 'Advance', en: 'Advance', hi: t('expense.category') },
+      { key: 'Commission', en: 'Commission', hi: t('challan.commission') },
     ]
     return allExpenseItems.map((item) => ({
       ...item,
@@ -295,12 +297,12 @@ export default function SalesProceeding() {
   const paymentItems = useMemo(() => {
     const cashPayment = Math.max(0, netSaleValue - (grossSaleValue * 0.1))
     return [
-      { en: 'Hundi Payment', hi: 'हुंडी पेमेंट', amount: 0 },
-      { en: 'Hundi Commission', hi: 'हुंडी कमीशन', amount: 0 },
-      { en: 'Draft', hi: 'ड्राफ्ट', amount: 0 },
-      { en: 'Bank Commission', hi: 'बैंक कमीशन', amount: 0 },
-      { en: 'Registry Charge', hi: 'रजिस्ट्री चार्ज', amount: 0 },
-      { en: 'Cash Payment', hi: 'कैश पेमेंट', amount: Math.round(cashPayment * 100) / 100 },
+      { en: 'Hundi Payment', hi: t('common.paymentMode'), amount: 0 },
+      { en: 'Hundi Commission', hi: t('challan.commission'), amount: 0 },
+      { en: 'Draft', hi: t('common.bank'), amount: 0 },
+      { en: 'Bank Commission', hi: t('challan.commission'), amount: 0 },
+      { en: 'Registry Charge', hi: t('expense.category'), amount: 0 },
+      { en: 'Cash Payment', hi: t('common.cash'), amount: Math.round(cashPayment * 100) / 100 },
     ]
   }, [netSaleValue, grossSaleValue])
 
@@ -321,7 +323,7 @@ export default function SalesProceeding() {
   if (!consignment) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <p className="text-muted-foreground">कोई कंसाइनमेंट चुनें / Select a consignment to generate Sales Proceeding.</p>
+        <p className="text-muted-foreground">{t('common.noData')}</p>
       </div>
     )
   }
@@ -339,11 +341,11 @@ export default function SalesProceeding() {
             {/* Supplier / सप्लायर */}
             <div className="min-w-[180px] flex-1 space-y-1.5">
               <label className="text-[11px] font-semibold uppercase tracking-wider text-[#3D2B1F]/70">
-                Supplier / सप्लायर
+                {t('challan.supplier')}
               </label>
               <Select value={selectedSupplierId} onValueChange={handleSupplierChange}>
                 <SelectTrigger className="w-full border-[#D4A03C]/40 focus:ring-[#C4652A]/20">
-                  <SelectValue placeholder="सप्लायर चुनें" />
+                  <SelectValue placeholder="{t('challan.supplier')}" />
                 </SelectTrigger>
                 <SelectContent>
                   {suppliers
@@ -360,14 +362,14 @@ export default function SalesProceeding() {
             {/* Consignment / कंसाइनमेंट */}
             <div className="min-w-[160px] flex-1 space-y-1.5">
               <label className="text-[11px] font-semibold uppercase tracking-wider text-[#3D2B1F]/70">
-                Consignment / कंसाइनमेंट
+                {t('challan.consignmentRef')}
               </label>
               <Select
                 value={selectedConsignmentId}
                 onValueChange={setSelectedConsignmentId}
               >
                 <SelectTrigger className="w-full border-[#D4A03C]/40 focus:ring-[#C4652A]/20">
-                  <SelectValue placeholder="कंसाइनमेंट चुनें" />
+                  <SelectValue placeholder="{t('challan.consignmentRef')}" />
                 </SelectTrigger>
                 <SelectContent>
                   {supplierConsignments.length > 0 ? (
@@ -390,7 +392,7 @@ export default function SalesProceeding() {
             {/* Date From */}
             <div className="min-w-[140px] space-y-1.5">
               <label className="text-[11px] font-semibold uppercase tracking-wider text-[#3D2B1F]/70">
-                Date From / तारीख से
+                {t('common.from')} {t('common.date')}
               </label>
               <Input
                 type="date"
@@ -403,7 +405,7 @@ export default function SalesProceeding() {
             {/* Date To */}
             <div className="min-w-[140px] space-y-1.5">
               <label className="text-[11px] font-semibold uppercase tracking-wider text-[#3D2B1F]/70">
-                Date To / तारीख तक
+                {t('common.to')} {t('common.date')}
               </label>
               <Input
                 type="date"
@@ -420,7 +422,7 @@ export default function SalesProceeding() {
                 className="w-full gap-2 bg-gradient-to-r from-[#C4652A] to-[#D4A03C] hover:from-[#C4652A]/90 hover:to-[#D4A03C]/90 text-white shadow-md shadow-[#C4652A]/20 transition-all duration-200"
               >
                 <Calculator className="size-4" />
-                Generate / बनाएं
+                {t('reports.generateReport')}
               </Button>
             </div>
           </div>
@@ -441,15 +443,13 @@ export default function SalesProceeding() {
                     <Building2 className="size-4 text-white" />
                   </div>
                   <h1 className="text-xl font-extrabold uppercase tracking-[0.15em] text-[#3D2B1F] sm:text-2xl">
-                    M/s. Mahalakshmi Company
+                    {t('app.companyName')}
                   </h1>
                 </div>
 
                 {/* Subtitle — bilingual */}
                 <p className="mt-1.5 text-xs font-medium text-[#3D2B1F]/60 sm:text-sm">
-                  Potato, Onion & Garlic Commission Agents{' '}
-                  <span className="text-[#C4652A]/70">|</span>{' '}
-                  आलू, प्याज व लहसुन कमीशन एजेंट
+                  {t('app.subtitle')}
                 </p>
 
                 {/* Gold divider */}
@@ -459,10 +459,10 @@ export default function SalesProceeding() {
                 <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-md border-2 border-[#3D2B1F]/20 bg-white/80 px-6 py-2.5 shadow-sm">
                   <Stamp className="size-5 text-[#C4652A]" />
                   <h2 className="text-lg font-black uppercase tracking-[0.2em] text-[#3D2B1F] sm:text-xl">
-                    SALES PROCEEDS
+                    {t('sales.salesPrintTitle')}
                   </h2>
                   <span className="text-[#D4A03C] font-bold">|</span>
-                  <span className="text-base font-bold text-[#C4652A] sm:text-lg">बिक्री विवरण</span>
+                  <span className="text-base font-bold text-[#C4652A] sm:text-lg">{t('sales.title')}</span>
                 </div>
               </div>
             </CardHeader>
@@ -470,7 +470,7 @@ export default function SalesProceeding() {
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <Badge className="bg-[#3D2B1F]/10 text-[#3D2B1F] hover:bg-[#3D2B1F]/15 border-0 px-3 py-1.5 text-xs font-semibold gap-1.5">
                   <Package className="size-3.5" />
-                  सप्लायर / Supplier:{' '}
+                  {t('challan.supplier')}:{' '}
                   <span className="font-mono font-bold">{consignment.supplierName}</span>
                 </Badge>
                 {supplier?.place && (
@@ -489,10 +489,10 @@ export default function SalesProceeding() {
                   }
                 >
                   {consignment.status === 'Fully Sold'
-                    ? 'पूरी बिक्री / Fully Sold'
+                    ? t('stock.liveStock')
                     : consignment.status === 'Partially Sold'
-                    ? 'आंशिक बिक्री / Partially Sold'
-                    : 'स्टॉक में / In Stock'}
+                    ? t('stock.consignmentStock')
+                    : t('stock.godownStock')}
                 </Badge>
               </div>
             </CardContent>
@@ -505,57 +505,57 @@ export default function SalesProceeding() {
             <CardHeader className="pb-2 pt-4 px-5">
               <CardTitle className="flex items-center gap-2.5 text-[15px] font-bold text-[#3D2B1F]">
                 <SectionBadge letter="A" />
-                Transportation Details
-                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">परिवहन विवरण</span>
+                {t('expense.transport')}
+                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">{t('expense.transport')}</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="px-5 pb-5">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 <TransportField
                   labelEn="From"
-                  labelHi="स्थान"
+                  labelHi={t('common.from')}
                   value={supplier?.place || 'Nasik'}
                   icon={MapPin}
                 />
                 <TransportField
                   labelEn="To"
-                  labelHi="गंतव्य"
+                  labelHi={t('common.to')}
                   value="Sheoraphuli"
                   icon={MapPin}
                 />
                 <TransportField
                   labelEn="Truck / Wagon No"
-                  labelHi="ट्रक/वैगन नं"
+                  labelHi={t('challan.vehicleNumber')}
                   value={consignment.lorryNo}
                   icon={Truck}
                 />
                 <TransportField
                   labelEn="Invoice No"
-                  labelHi="चालान नं"
+                  labelHi={t('challan.challanNumber')}
                   value="INV-2026-001"
                   icon={FileText}
                 />
                 <TransportField
                   labelEn="Packets"
-                  labelHi="पैकेट"
+                  labelHi={t('challan.totalBags')}
                   value={consignment.totalPackets}
                   icon={Package}
                 />
                 <TransportField
                   labelEn="R/R"
-                  labelHi="रसीद"
+                  labelHi={t('challan.challanNumber')}
                   value="RR-4567"
                   icon={Receipt}
                 />
                 <TransportField
                   labelEn="Booking Date"
-                  labelHi="बुकिंग तारीख"
+                  labelHi={t('common.date')}
                   value={fmtDate(consignment.date)}
                   icon={Calendar}
                 />
                 <TransportField
                   labelEn="Arrival Date"
-                  labelHi="आगमन तारीख"
+                  labelHi={t('common.date')}
                   value={fmtDate(consignment.arrivalDate)}
                   icon={Calendar}
                 />
@@ -570,8 +570,8 @@ export default function SalesProceeding() {
             <CardHeader className="pb-2 pt-4 px-5">
               <CardTitle className="flex items-center gap-2.5 text-[15px] font-bold text-[#3D2B1F]">
                 <SectionBadge letter="B" />
-                Sales Details
-                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">बिक्री विवरण</span>
+                {t('sales.salesSummary')}
+                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">{t('sales.title')}</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="px-3 pb-5 sm:px-5">
@@ -580,28 +580,28 @@ export default function SalesProceeding() {
                   <TableHeader>
                     <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:from-[#3D2B1F] hover:to-[#8B4513]">
                       <TableHead className="w-28 text-center text-amber-50">
-                        <BiHeader en="Grade" hi="किस्म" />
+                        <BiHeader en="Grade" hi={t('challan.grade')} />
                       </TableHead>
                       <TableHead className="text-center text-amber-50">
-                        <BiHeader en="Packets" hi="पैकेट" />
+                        <BiHeader en="Packets" hi={t('challan.totalBags')} />
                       </TableHead>
                       <TableHead className="text-center text-amber-50">
-                        <BiHeader en="Weight" hi="वजन" />
+                        <BiHeader en="Weight" hi={t('stock.weight')} />
                       </TableHead>
                       <TableHead className="text-center text-amber-50">
-                        <BiHeader en="Rate/kg" hi="रुपये प्रति किलो" />
+                        <BiHeader en="Rate/kg" hi={t('challan.rate')} />
                       </TableHead>
                       <TableHead className="text-center text-amber-50">
-                        <BiHeader en="Total ₹" hi="कुल रुपये" />
+                        <BiHeader en="Total ₹" hi={t('common.grandTotal')} />
                       </TableHead>
                       <TableHead className="text-center text-amber-50">
-                        <BiHeader en="Bhadee/Loss" hi="भाड़े" />
+                        <BiHeader en="Bhadee/Loss" hi={t('challan.hamali')} />
                       </TableHead>
                       <TableHead className="text-center text-amber-50">
-                        <BiHeader en="Actual ₹" hi="वास्तविक रुपये" />
+                        <BiHeader en="Actual ₹" hi={t('challan.netAmount')} />
                       </TableHead>
                       <TableHead className="text-center text-amber-50">
-                        <BiHeader en="Truck Freight" hi="ट्रक फ्रेट" />
+                        <BiHeader en="Truck Freight" hi={t('expense.transport')} />
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -652,8 +652,8 @@ export default function SalesProceeding() {
                     <TableRow className="bg-gradient-to-r from-[#3D2B1F]/[0.08] to-[#3D2B1F]/[0.04] hover:from-[#3D2B1F]/[0.08] hover:to-[#3D2B1F]/[0.04] font-bold border-t-2 border-[#3D2B1F]/20">
                       <TableCell className="text-center text-[#3D2B1F] font-bold">
                         <div className="flex flex-col items-center">
-                          <span>TOTAL</span>
-                          <span className="text-[10px] font-normal text-[#C4652A]">कुल</span>
+                          <span>{t('common.total')}</span>
+                          <span className="text-[10px] font-normal text-[#C4652A]">{t('common.grandTotal')}</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-center font-mono tabular-nums text-[#3D2B1F] font-bold">
@@ -684,15 +684,15 @@ export default function SalesProceeding() {
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Badge className="bg-[#6B8E23]/10 text-[#6B8E23] hover:bg-[#6B8E23]/15 border-0 px-3 py-1.5 text-xs font-semibold gap-1.5">
                   <TrendingUp className="size-3.5" />
-                  कुल बिक्री / Gross Sale: <span className="font-mono font-bold">{fmtINR(grossSaleValue)}</span>
+                  {t('sales.totalSales')}: <span className="font-mono font-bold">{fmtINR(grossSaleValue)}</span>
                 </Badge>
                 <Badge className="bg-[#3D2B1F]/10 text-[#3D2B1F] hover:bg-[#3D2B1F]/15 border-0 px-3 py-1.5 text-xs font-semibold gap-1.5">
                   <Package className="size-3.5" />
-                  कुल पैकेट / Total Packets: <span className="font-mono font-bold">{fmtNum(totalSoldPackets)}</span>
+                  {t('stock.totalBags')}: <span className="font-mono font-bold">{fmtNum(totalSoldPackets)}</span>
                 </Badge>
                 <Badge className="bg-[#C4652A]/10 text-[#C4652A] hover:bg-[#C4652A]/15 border-0 px-3 py-1.5 text-xs font-semibold gap-1.5">
                   <IndianRupee className="size-3.5" />
-                  कुल वजन / Total Weight: <span className="font-mono font-bold">{fmtNum(totalSoldWeight)} kg</span>
+                  {t('stock.weight')}: <span className="font-mono font-bold">{fmtNum(totalSoldWeight)} kg</span>
                 </Badge>
               </div>
             </CardContent>
@@ -705,8 +705,8 @@ export default function SalesProceeding() {
             <CardHeader className="pb-2 pt-4 px-5">
               <CardTitle className="flex items-center gap-2.5 text-[15px] font-bold text-[#3D2B1F]">
                 <SectionBadge letter="C" />
-                Expense Details
-                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">खर्च विवरण</span>
+                {t('expense.expenseSummary')}
+                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">{t('expense.title')}</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="px-3 pb-5 sm:px-5">
@@ -718,10 +718,10 @@ export default function SalesProceeding() {
                       <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:from-[#3D2B1F] hover:to-[#8B4513]">
                         <TableHead className="text-amber-50 w-10 text-center">#</TableHead>
                         <TableHead className="text-amber-50">
-                          <BiHeader en="Expense" hi="खर्च" />
+                          <BiHeader en="Expense" hi={t('expense.title')} />
                         </TableHead>
                         <TableHead className="text-right text-amber-50">
-                          <BiHeader en="Amount ₹" hi="रुपये" />
+                          <BiHeader en="Amount ₹" hi={t('common.amount')} />
                         </TableHead>
                       </TableRow>
                     </TableHeader>
@@ -760,8 +760,8 @@ export default function SalesProceeding() {
                       <TableRow className="bg-gradient-to-r from-[#3D2B1F]/[0.08] to-[#3D2B1F]/[0.04] hover:from-[#3D2B1F]/[0.08] hover:to-[#3D2B1F]/[0.04] font-bold border-t-2 border-[#3D2B1F]/20">
                         <TableCell colSpan={2} className="text-[#3D2B1F] font-bold">
                           <div className="flex flex-col">
-                            <span>Total Expenses</span>
-                            <span className="text-[10px] font-normal text-[#C4652A]">कुल खर्च</span>
+                            <span>{t('expense.totalExpenses')}</span>
+                            <span className="text-[10px] font-normal text-[#C4652A]">{t('expense.totalExpenses')}</span>
                           </div>
                         </TableCell>
                         <TableCell className="text-right font-mono tabular-nums text-[#3D2B1F] font-bold">
@@ -781,7 +781,7 @@ export default function SalesProceeding() {
                       </div>
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-[#3D2B1F]/50">
-                          खर्च प्रति किलो / Expense per Kg
+                          {t('expense.expenseSummary')} / Kg
                         </p>
                         <p className="text-xl font-bold font-mono tabular-nums text-[#3D2B1F]">
                           ₹
@@ -800,7 +800,7 @@ export default function SalesProceeding() {
                       </div>
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-[#3D2B1F]/50">
-                          खर्च प्रति पैकेट / Expense per Packet
+                          {t('expense.expenseSummary')} / {t('stock.totalBags')}
                         </p>
                         <p className="text-xl font-bold font-mono tabular-nums text-[#3D2B1F]">
                           ₹
@@ -819,7 +819,7 @@ export default function SalesProceeding() {
                       </div>
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-[#3D2B1F]/50">
-                          बिक्री का % / Expense as % of Sale
+                          {t('expense.expenseSummary')} % {t('sales.totalSales')}
                         </p>
                         <p className="text-xl font-bold font-mono tabular-nums text-[#3D2B1F]">
                           {grossSaleValue > 0
@@ -857,8 +857,8 @@ export default function SalesProceeding() {
             <CardHeader className="pb-2 pt-4 px-5">
               <CardTitle className="flex items-center gap-2.5 text-[15px] font-bold text-[#3D2B1F]">
                 <SectionBadge letter="D" />
-                Payment Details
-                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">भुगतान विवरण</span>
+                {t('sales.paymentStatus')}
+                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">{t('sales.paymentStatus')}</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="px-3 pb-5 sm:px-5">
@@ -868,10 +868,10 @@ export default function SalesProceeding() {
                     <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:from-[#3D2B1F] hover:to-[#8B4513]">
                       <TableHead className="text-amber-50 w-10 text-center">#</TableHead>
                       <TableHead className="text-amber-50">
-                        <BiHeader en="Payment" hi="भुगतान" />
+                        <BiHeader en="Payment" hi={t('sales.paymentStatus')} />
                       </TableHead>
                       <TableHead className="text-right text-amber-50">
-                        <BiHeader en="Amount ₹" hi="रुपये" />
+                        <BiHeader en="Amount ₹" hi={t('common.amount')} />
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -911,7 +911,7 @@ export default function SalesProceeding() {
                       <TableCell colSpan={2} className="text-[#3D2B1F] font-bold">
                         <div className="flex flex-col">
                           <span>Total</span>
-                          <span className="text-[10px] font-normal text-[#C4652A]">कुल</span>
+                          <span className="text-[10px] font-normal text-[#C4652A]">{t('common.total')}</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-right font-mono tabular-nums text-[#3D2B1F] font-bold">
@@ -925,7 +925,7 @@ export default function SalesProceeding() {
           </Card>
 
           {/* ═══════════════════════════════════════════════════
-              6. COMMISSION CALCULATION — कमीशन गणना
+              6. COMMISSION CALCULATION — {t('challan.commission')}
                  (Highlighted gold-bordered card)
           ═══════════════════════════════════════════════════ */}
           <Card className="rounded-xl border-2 border-[#D4A03C] bg-gradient-to-br from-amber-50/60 via-white to-amber-50/30 shadow-lg shadow-[#D4A03C]/10">
@@ -933,7 +933,7 @@ export default function SalesProceeding() {
               <CardTitle className="flex items-center gap-2.5 text-[15px] font-bold text-[#3D2B1F]">
                 <SectionBadge letter="E" />
                 Commission Calculation
-                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">कमीशन गणना</span>
+                <span className="text-sm font-normal text-[#C4652A]/70 ml-1">{t('challan.commission')}</span>
                 <Calculator className="ml-1 size-4 text-[#D4A03C]" />
               </CardTitle>
             </CardHeader>
@@ -943,7 +943,7 @@ export default function SalesProceeding() {
                 {/* Gross Sale Value / कुल बिक्री मूल्य */}
                 <div className="flex items-baseline justify-between py-3">
                   <span className="text-sm font-medium text-[#3D2B1F]/80">
-                    कुल बिक्री मूल्य / Gross Sale Value
+                    {t('sales.totalSales')}
                   </span>
                   <span className="text-sm font-bold text-[#3D2B1F] font-mono tabular-nums tracking-wide">
                     {fmtINR(grossSaleValue)}
@@ -954,7 +954,7 @@ export default function SalesProceeding() {
                 <div className="flex items-baseline justify-between py-3 border-t-2 border-dashed border-[#D4A03C]/50">
                   <span className="text-sm font-medium text-[#3D2B1F]/80">
                     <span className="mr-2 font-bold text-red-500">(&minus;)</span>
-                    कुल खर्च / Total Expenses
+                    {t('expense.totalExpenses')}
                   </span>
                   <span className="text-sm font-bold text-red-600 font-mono tabular-nums tracking-wide">
                     {fmtINR(totalExpenses, totalExpenses % 1 !== 0 ? 2 : 0)}
@@ -968,7 +968,7 @@ export default function SalesProceeding() {
                 <div className="flex items-baseline justify-between py-3">
                   <span className="text-sm font-semibold text-[#3D2B1F]">
                     <span className="mr-2 font-bold text-[#3D2B1F]">=</span>
-                    शेष रकम / Balance Due to Supplier
+                    {t('sales.pendingPayments')}
                   </span>
                   <span className="text-base font-bold text-[#3D2B1F] font-mono tabular-nums tracking-wide">
                     {fmtINR(netSaleValue, netSaleValue % 1 !== 0 ? 2 : 0)}
@@ -1006,13 +1006,13 @@ export default function SalesProceeding() {
                           }`}
                         >
                           {isCommissionEarned
-                            ? 'कमीशन अर्जित / Commission Earned'
-                            : 'सप्लायर को देय / Balance Payable to Supplier'}
+                            ? t('challan.commission')
+                            : t('sales.pendingPayments')}
                         </span>
                         <p className="text-[11px] text-[#3D2B1F]/40 mt-0.5">
                           {isCommissionEarned
-                            ? 'बिक्री लक्ष्य से अधिक / Above target'
-                            : 'बिक्री लक्ष्य से कम / Below target'}
+                            ? t('sales.salesSummary')
+                            : t('sales.pendingPayments')}
                         </p>
                       </div>
                     </div>
@@ -1036,7 +1036,7 @@ export default function SalesProceeding() {
             <CardContent className="px-5 py-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs font-medium text-[#3D2B1F]/40">
-                  कार्य / Actions
+                  {t('common.actions')}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -1045,7 +1045,7 @@ export default function SalesProceeding() {
                     className="gap-2 border-[#3D2B1F]/20 text-[#3D2B1F] hover:bg-[#3D2B1F]/5"
                   >
                     <Printer className="size-4" />
-                    <span className="hidden sm:inline">Print /</span> प्रिंट
+                    <span className="hidden sm:inline">Print /</span> {t('common.print')}
                   </Button>
                   <Button
                     variant="outline"
@@ -1059,32 +1059,32 @@ export default function SalesProceeding() {
                     className="gap-2 border-[#6B8E23]/30 text-[#6B8E23] hover:bg-[#6B8E23]/5"
                   >
                     <FileSpreadsheet className="size-4" />
-                    <span className="hidden sm:inline">Export Excel /</span> एक्सेल
+                    <span className="hidden sm:inline">Export Excel /</span> Excel
                   </Button>
                   <Dialog>
                     <DialogTrigger asChild>
                       <Button className="gap-2 bg-gradient-to-r from-[#C4652A] to-[#D4A03C] hover:from-[#C4652A]/90 hover:to-[#D4A03C]/90 text-white shadow-md shadow-[#C4652A]/15">
                         <Share2 className="size-4" />
-                        <span className="hidden sm:inline">Share /</span> शेयर
+                        <span className="hidden sm:inline">Share /</span> {t('common.export')}
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>शेयर / Share Sales Proceeding</DialogTitle>
+                        <DialogTitle>{t('common.export')} / Share Sales Proceeding</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4 pt-2">
                         <p className="text-sm text-[#3D2B1F]/60">
-                          इस बिक्री विवरण को शेयर करें / Share this sales proceeding with your contacts.
+                          {t('sales.title')} - {t('common.export')}
                         </p>
                         <div className="flex flex-col gap-2">
                           <Button variant="outline" className="justify-start gap-2">
-                            <FileText className="size-4" /> WhatsApp पर भेजें / Send via WhatsApp
+                            <FileText className="size-4" /> WhatsApp
                           </Button>
                           <Button variant="outline" className="justify-start gap-2">
-                            <Download className="size-4" /> PDF डाउनलोड करें / Download PDF
+                            <Download className="size-4" /> PDF
                           </Button>
                           <Button variant="outline" className="justify-start gap-2">
-                            <Share2 className="size-4" /> लिंक कॉपी करें / Copy Link
+                            <Share2 className="size-4" /> {t('common.export')}
                           </Button>
                         </div>
                       </div>

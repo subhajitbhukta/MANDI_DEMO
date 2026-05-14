@@ -27,6 +27,7 @@ import {
 
 import { challans, buyers, vehicles, consignments, grades } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -76,19 +77,19 @@ const statusConfig = {
     color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     icon: CheckCircle2,
     dotColor: 'bg-emerald-500',
-    label: 'पहुंचा हुआ / Delivered',
+    label: 'delivered',  // i18n key
   },
   Pending: {
     color: 'bg-amber-50 text-amber-700 border-amber-200',
     icon: Clock,
     dotColor: 'bg-amber-500',
-    label: 'लंबित / Pending',
+    label: 'pending',  // i18n key
   },
   Cancelled: {
     color: 'bg-red-50 text-red-700 border-red-200',
     icon: XCircle,
     dotColor: 'bg-red-500',
-    label: 'रद्द / Cancelled',
+    label: 'cancelled',  // i18n key
   },
 }
 
@@ -115,6 +116,7 @@ function emptyItem() {
 
 export default function ChallanManagement() {
   const { selectedChallan, setSelectedChallan } = useAppStore()
+  const t = useTranslation()
 
   const [challanList, setChallanList] = useState(
     challans
@@ -269,7 +271,7 @@ export default function ChallanManagement() {
         printWindow.document.write(`
           <html>
             <head>
-              <title>चालान / Challan - ${printChallan?.id || ''}</title>
+              <title>Challan - ${printChallan?.id || ''}</title>
               <style>
                 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
                 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -342,10 +344,10 @@ export default function ChallanManagement() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-[#3D2B1F]">
-              चालान प्रबंधन
+              {t('challan.title')}
             </h1>
             <p className="text-sm text-[#8B4513]/70 font-medium">
-              Challan Management &mdash; M/s Mahalakshmi Company
+              {t('app.companyName')} &mdash; {t('app.subtitle')}
             </p>
           </div>
         </div>
@@ -356,14 +358,14 @@ export default function ChallanManagement() {
             onClick={() => setActiveTab('new')}
           >
             <Plus className="size-4" />
-            नया चालान / New
+            {t('challan.newChallan')}
           </Button>
           <Badge
             variant="outline"
             className="gap-1.5 text-xs border-amber-200 text-amber-800 bg-amber-50/50 px-3 py-1"
           >
             <span className="size-1.5 rounded-full bg-[#C4652A] animate-pulse" />
-            {challanList.length} चालान
+            {challanList.length} {t('challan.challanList').split(' ')[0]}
           </Badge>
         </div>
       </div>
@@ -375,7 +377,7 @@ export default function ChallanManagement() {
             <IndianRupee className="size-5 text-[#8B4513]" />
           </div>
           <div>
-            <p className="text-[11px] font-medium text-[#8B4513]/70">कुल मूल्य / Total Value</p>
+            <p className="text-[11px] font-medium text-[#8B4513]/70">{t('challan.totalValue')}</p>
             <p className="text-lg font-bold font-mono tabular-nums text-[#3D2B1F]">
               {formatINR(totalChallanAmount)}
             </p>
@@ -386,7 +388,7 @@ export default function ChallanManagement() {
             <CheckCircle2 className="size-5 text-emerald-600" />
           </div>
           <div>
-            <p className="text-[11px] font-medium text-emerald-700/70">पहुंचा हुआ / Delivered</p>
+            <p className="text-[11px] font-medium text-emerald-700/70">{t('challan.completed')}</p>
             <p className="text-lg font-bold font-mono tabular-nums text-emerald-700">{deliveredCount}</p>
           </div>
         </div>
@@ -395,7 +397,7 @@ export default function ChallanManagement() {
             <Clock className="size-5 text-amber-600" />
           </div>
           <div>
-            <p className="text-[11px] font-medium text-amber-700/70">लंबित / Pending</p>
+            <p className="text-[11px] font-medium text-amber-700/70">{t('challan.pending')}</p>
             <p className="text-lg font-bold font-mono tabular-nums text-amber-700">{pendingCount}</p>
           </div>
         </div>
@@ -409,14 +411,14 @@ export default function ChallanManagement() {
             className="gap-1.5 text-sm px-5 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md"
           >
             <FileText className="size-4" />
-            चालान सूची / Challan List
+            {t('challan.challanList')}
           </TabsTrigger>
           <TabsTrigger
             value="new"
             className="gap-1.5 text-sm px-5 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md"
           >
             <Plus className="size-4" />
-            नया चालान / New Challan
+            {t('challan.newChallan')} Challan
           </TabsTrigger>
         </TabsList>
 
@@ -432,14 +434,14 @@ export default function ChallanManagement() {
                   <Filter className="size-3.5 text-[#8B4513]" />
                 </div>
                 <span className="text-sm font-semibold text-[#3D2B1F]">
-                  फ़िल्टर और खोज / Filters & Search
+                  {t('common.filter')} & {t('common.search')}
                 </span>
               </div>
               <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                 <div className="relative flex-1 min-w-0">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#8B4513]/40 pointer-events-none" />
                   <Input
-                    placeholder="चालान नं, ग्राहक, गाड़ी खोजें... / Search Challan, Buyer, Vehicle..."
+                    placeholder="{t('challan.searchChallan')}"
                     className="pl-9 h-9 border-amber-200/60 focus-visible:ring-[#C4652A]/30 focus-visible:border-[#C4652A]/40"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -447,7 +449,7 @@ export default function ChallanManagement() {
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label className="text-[11px] text-muted-foreground flex items-center gap-1">
-                    <CalendarDays className="size-3" /> तारीख से / From
+                    <CalendarDays className="size-3" /> {t('common.from')}
                   </Label>
                   <Input
                     type="date"
@@ -458,7 +460,7 @@ export default function ChallanManagement() {
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label className="text-[11px] text-muted-foreground flex items-center gap-1">
-                    <CalendarDays className="size-3" /> तारीख तक / To
+                    <CalendarDays className="size-3" /> {t('common.to')}
                   </Label>
                   <Input
                     type="date"
@@ -468,13 +470,13 @@ export default function ChallanManagement() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label className="text-[11px] text-muted-foreground">ग्राहक / Buyer</Label>
+                  <Label className="text-[11px] text-muted-foreground">{t('challan.buyer')}</Label>
                   <Select value={filterBuyer} onValueChange={setFilterBuyer}>
                     <SelectTrigger className="h-9 w-44 border-amber-200/60">
-                      <SelectValue placeholder="सभी / All" />
+                      <SelectValue placeholder={t("common.all")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी ग्राहक / All Buyers</SelectItem>
+                      <SelectItem value="all">{t('common.allParties')}</SelectItem>
                       {buyers.map((b) => (
                         <SelectItem key={b.id} value={b.id}>
                           {b.name}
@@ -484,16 +486,16 @@ export default function ChallanManagement() {
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label className="text-[11px] text-muted-foreground">स्थिति / Status</Label>
+                  <Label className="text-[11px] text-muted-foreground">{t('common.status')}</Label>
                   <Select value={filterStatus} onValueChange={setFilterStatus}>
                     <SelectTrigger className="h-9 w-36 border-amber-200/60">
-                      <SelectValue placeholder="सभी / All" />
+                      <SelectValue placeholder={t("common.all")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी / All Status</SelectItem>
-                      <SelectItem value="Delivered">पहुंचा हुआ / Delivered</SelectItem>
-                      <SelectItem value="Pending">लंबित / Pending</SelectItem>
-                      <SelectItem value="Cancelled">रद्द / Cancelled</SelectItem>
+                      <SelectItem value="all">{t('common.all')} {t('common.status')}</SelectItem>
+                      <SelectItem value="Delivered">{t('challan.completed')}</SelectItem>
+                      <SelectItem value="Pending">{t('challan.pending')}</SelectItem>
+                      <SelectItem value="Cancelled">{t('challan.cancelled')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -508,31 +510,31 @@ export default function ChallanManagement() {
                 <TableHeader>
                   <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
                     <TableHead className="text-white font-semibold text-xs">
-                      चालान नं / Challan No
+                      {t('challan.challanNumber')}
                     </TableHead>
                     <TableHead className="text-white font-semibold text-xs">
-                      तारीख / Date
+                      {t('common.date')}
                     </TableHead>
                     <TableHead className="text-white font-semibold text-xs">
-                      ग्राहक / Buyer
+                      {t('challan.buyer')}
                     </TableHead>
                     <TableHead className="text-white font-semibold text-xs hidden md:table-cell">
-                      गाड़ी / Vehicle
+                      {t('challan.vehicleNumber')}
                     </TableHead>
                     <TableHead className="text-white font-semibold text-xs text-right hidden sm:table-cell">
-                      पैकेट / Packets
+                      {t('challan.totalBags')}
                     </TableHead>
                     <TableHead className="text-white font-semibold text-xs text-right hidden sm:table-cell">
-                      वजन / Weight
+                      {t('stock.weight')}
                     </TableHead>
                     <TableHead className="text-white font-semibold text-xs text-right">
-                      राशि / Amount
+                      {t('common.amount')}
                     </TableHead>
                     <TableHead className="text-white font-semibold text-xs text-center">
-                      स्थिति / Status
+                      {t('common.status')}
                     </TableHead>
                     <TableHead className="text-white font-semibold text-xs text-center">
-                      कार्य / Actions
+                      {t('common.actions')}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -542,8 +544,8 @@ export default function ChallanManagement() {
                       <TableCell colSpan={9} className="h-32 text-center text-muted-foreground">
                         <div className="flex flex-col items-center gap-2">
                           <FileText className="size-8 text-muted-foreground/20" />
-                          <p className="text-sm font-medium">कोई चालान नहीं मिला</p>
-                          <p className="text-xs text-muted-foreground/60">No challans found matching your criteria.</p>
+                          <p className="text-sm font-medium">{t('challan.noChallans')}</p>
+                          <p className="text-xs text-muted-foreground/60">{t('challan.noChallans')}</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -581,7 +583,7 @@ export default function ChallanManagement() {
                               className={`text-[11px] px-2.5 py-0.5 gap-1 font-medium ${sc?.color || ''}`}
                             >
                               <StatusIcon className="size-3" />
-                              {sc?.label || challan.status}
+                              {sc ? t('challan.' + sc.label) : challan.status}
                             </Badge>
                           </TableCell>
                           <TableCell>
@@ -590,7 +592,7 @@ export default function ChallanManagement() {
                                 variant="ghost"
                                 size="icon"
                                 className="size-7 hover:bg-amber-100/60"
-                                title="देखें / View"
+                                title={t("common.edit")}
                                 onClick={() => setViewChallan(challan)}
                               >
                                 <Eye className="size-3.5 text-[#8B4513]" />
@@ -599,7 +601,7 @@ export default function ChallanManagement() {
                                 variant="ghost"
                                 size="icon"
                                 className="size-7 hover:bg-amber-100/60"
-                                title="प्रिंट / Print"
+                                title={t("common.print")}
                                 onClick={() => handlePrint(challan)}
                               >
                                 <Printer className="size-3.5 text-[#8B4513]" />
@@ -608,7 +610,7 @@ export default function ChallanManagement() {
                                 variant="ghost"
                                 size="icon"
                                 className="size-7 hover:bg-amber-100/60"
-                                title="नकल / Duplicate"
+                                title={t("challan.editChallan")}
                                 onClick={() => handleDuplicate(challan)}
                               >
                                 <Copy className="size-3.5 text-[#8B4513]" />
@@ -690,7 +692,7 @@ export default function ChallanManagement() {
               <div className="flex items-center gap-2">
                 <div className="size-2 rounded-full bg-gradient-to-r from-[#8B4513] to-[#C4652A]" />
                 <CardTitle className="text-base text-[#3D2B1F]">
-                  नया बिक्री चालान / New Sales Challan
+                  {t('challan.createChallan')}
                 </CardTitle>
               </div>
             </CardHeader>
@@ -699,7 +701,7 @@ export default function ChallanManagement() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                    <FileText className="size-3" /> चालान नं / Challan No
+                    <FileText className="size-3" /> {t('challan.challanNumber')}
                   </Label>
                   <Input
                     value={formChallanNo}
@@ -709,7 +711,7 @@ export default function ChallanManagement() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                    <CalendarDays className="size-3" /> तारीख / Date
+                    <CalendarDays className="size-3" /> {t('common.date')}
                   </Label>
                   <Input
                     type="date"
@@ -720,11 +722,11 @@ export default function ChallanManagement() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">
-                    ग्राहक / Buyer <span className="text-red-400">*</span>
+                    {t('challan.buyer')} <span className="text-red-400">*</span>
                   </Label>
                   <Select value={formBuyerId} onValueChange={setFormBuyerId}>
                     <SelectTrigger className="h-9 w-full border-amber-200/60">
-                      <SelectValue placeholder="ग्राहक चुनें / Select Buyer" />
+                      <SelectValue placeholder="{t('challan.buyer')}" />
                     </SelectTrigger>
                     <SelectContent>
                       {buyers.map((b) => (
@@ -737,11 +739,11 @@ export default function ChallanManagement() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                    <Truck className="size-3" /> गाड़ी नं / Vehicle No
+                    <Truck className="size-3" /> {t('challan.vehicleNumber')}
                   </Label>
                   <Select value={formVehicleNo} onValueChange={setFormVehicleNo}>
                     <SelectTrigger className="h-9 w-full border-amber-200/60">
-                      <SelectValue placeholder="गाड़ी चुनें / Select Vehicle" />
+                      <SelectValue placeholder="{t('challan.vehicleNumber')}" />
                     </SelectTrigger>
                     <SelectContent>
                       {vehicles.map((v) => (
@@ -754,10 +756,10 @@ export default function ChallanManagement() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                    <MapPin className="size-3" /> डिलीवरी स्थान / Delivery Location
+                    <MapPin className="size-3" /> {t('challan.deliveryLocation')}
                   </Label>
                   <Input
-                    placeholder="डिलीवरी स्थान दर्ज करें..."
+                    placeholder="{t('challan.deliveryLocation')}"
                     className="h-9 border-amber-200/60"
                     value={formDeliveryLocation}
                     onChange={(e) => setFormDeliveryLocation(e.target.value)}
@@ -765,11 +767,11 @@ export default function ChallanManagement() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                    <Package className="size-3" /> भेज संदर्भ / Consignment Ref
+                    <Package className="size-3" /> {t('challan.consignmentRef')}
                   </Label>
                   <Select value={formConsignmentId} onValueChange={setFormConsignmentId}>
                     <SelectTrigger className="h-9 w-full border-amber-200/60">
-                      <SelectValue placeholder="भेज चुनें / Select Consignment" />
+                      <SelectValue placeholder="{t('challan.consignmentRef')}" />
                     </SelectTrigger>
                     <SelectContent>
                       {consignments.map((c) => (
@@ -790,7 +792,7 @@ export default function ChallanManagement() {
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-gradient-to-r from-[#8B4513] to-[#C4652A]" />
                     <h3 className="text-sm font-semibold text-[#3D2B1F]">
-                      पण्य विवरण / Item Details
+                      {t('challan.challanDetails')}
                     </h3>
                   </div>
                   <Button
@@ -800,7 +802,7 @@ export default function ChallanManagement() {
                     className="gap-1.5 h-8 border-amber-200/60 text-[#8B4513] hover:bg-amber-50"
                     onClick={addFormItem}
                   >
-                    <Plus className="size-3.5" /> पंक्ति जोड़ें / Add Row
+                    <Plus className="size-3.5" /> {t('common.add')}
                   </Button>
                 </div>
 
@@ -812,19 +814,19 @@ export default function ChallanManagement() {
                           #
                         </TableHead>
                         <TableHead className="text-white font-semibold text-xs">
-                          पण्य/Item
+                          {t('challan.grade')}
                         </TableHead>
                         <TableHead className="text-white font-semibold text-xs text-right">
-                          पैकेट/Packets
+                          {t('challan.totalBags')}
                         </TableHead>
                         <TableHead className="text-white font-semibold text-xs text-right">
-                          वजन/Weight
+                          {t('stock.weight')}
                         </TableHead>
                         <TableHead className="text-white font-semibold text-xs text-right">
-                          दर/Rate
+                          {t('challan.rate')}
                         </TableHead>
                         <TableHead className="text-white font-semibold text-xs text-right">
-                          मोट/Total
+                          {t('common.total')}
                         </TableHead>
                         <TableHead className="text-white font-semibold text-xs w-[60px] text-center" />
                       </TableRow>
@@ -844,7 +846,7 @@ export default function ChallanManagement() {
                               onValueChange={(val) => updateFormItem(idx, 'grade', val)}
                             >
                               <SelectTrigger className="h-8 text-sm w-full border-amber-200/60">
-                                <SelectValue placeholder="ग्रेड / Grade" />
+                                <SelectValue placeholder="{t('challan.grade')}" />
                               </SelectTrigger>
                               <SelectContent>
                                 {grades
@@ -917,10 +919,10 @@ export default function ChallanManagement() {
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex-1 max-w-md">
                   <Label className="text-xs font-medium text-muted-foreground">
-                    टिप्पणी / Remarks
+                    {t('common.remarks')}
                   </Label>
                   <Textarea
-                    placeholder="अतिरिक्त टिप्पणी... / Any additional remarks..."
+                    placeholder="{t('common.remarks')}"
                     className="mt-1.5 text-sm min-h-[80px] border-amber-200/60"
                     value={formRemarks}
                     onChange={(e) => setFormRemarks(e.target.value)}
@@ -928,20 +930,20 @@ export default function ChallanManagement() {
                 </div>
                 <div className="rounded-xl border-2 border-[#D4A03C]/30 bg-gradient-to-br from-amber-50/60 to-orange-50/40 p-4 space-y-3 min-w-[300px] shadow-inner">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#8B4513]/70 font-medium">कुल पैकेट / Total Packets</span>
+                    <span className="text-[#8B4513]/70 font-medium">{t('challan.totalBags')}</span>
                     <span className="font-bold font-mono tabular-nums text-[#3D2B1F]">
                       {formTotals.totalPackets.toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#8B4513]/70 font-medium">कुल वजन / Total Weight</span>
+                    <span className="text-[#8B4513]/70 font-medium">{t('stock.weight')}</span>
                     <span className="font-bold font-mono tabular-nums text-[#3D2B1F]">
                       {formTotals.totalWeight.toLocaleString('en-IN')} kg
                     </span>
                   </div>
                   <Separator className="bg-[#D4A03C]/30" />
                   <div className="flex items-center justify-between text-base">
-                    <span className="font-bold text-[#3D2B1F]">कुल राशि / Total Amount</span>
+                    <span className="font-bold text-[#3D2B1F]">{t('challan.totalValue')}</span>
                     <span className="font-bold font-mono tabular-nums text-[#C4652A] text-xl">
                       {formatINR(formTotals.totalAmount)}
                     </span>
@@ -953,7 +955,7 @@ export default function ChallanManagement() {
               {saveSuccess && (
                 <div className="rounded-lg border border-emerald-200 bg-gradient-to-r from-emerald-50 to-green-50 p-3 text-sm text-emerald-800 flex items-center gap-2 shadow-sm">
                   <CheckCircle2 className="size-4" />
-                  <span className="font-medium">चालान सहेजा गया! / Challan saved successfully!</span>
+                  <span className="font-medium">{t('challan.createChallan')} ✓</span>
                 </div>
               )}
 
@@ -963,7 +965,7 @@ export default function ChallanManagement() {
                   className="gap-1.5 bg-gradient-to-r from-[#8B4513] to-[#C4652A] text-white shadow-md shadow-[#C4652A]/20 hover:shadow-lg hover:scale-[1.02] transition-all border-0"
                   onClick={handleSave}
                 >
-                  <Save className="size-4" /> सहेजें / Save
+                  <Save className="size-4" /> {t('common.save')}
                 </Button>
                 <Button
                   variant="outline"
@@ -989,17 +991,17 @@ export default function ChallanManagement() {
                     }
                   }}
                 >
-                  <Printer className="size-4" /> प्रिंट / Print
+                  <Printer className="size-4" /> {t('common.print')}
                 </Button>
                 <Button variant="outline" className="gap-1.5 border-amber-200/60 text-[#8B4513] hover:bg-amber-50">
-                  <Share2 className="size-4" /> शेयर / Share
+                  <Share2 className="size-4" /> {t('common.export')}
                 </Button>
                 <Button
                   variant="outline"
                   className="gap-1.5 border-amber-200/60 text-[#8B4513] hover:bg-amber-50"
                   onClick={resetForm}
                 >
-                  <RotateCcw className="size-4" /> रीसेट / Reset
+                  <RotateCcw className="size-4" /> {t('common.reset')}
                 </Button>
               </div>
             </CardContent>
@@ -1019,33 +1021,33 @@ export default function ChallanManagement() {
                   <div className="flex size-8 items-center justify-center rounded-lg bg-[#C4652A]/10">
                     <Eye className="size-4 text-[#C4652A]" />
                   </div>
-                  चालान विवरण / Challan Details — {viewChallan.id}
+                  {t('challan.challanDetails')} — {viewChallan.id}
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">तारीख / Date</Label>
+                    <Label className="text-[11px] text-muted-foreground">{t('common.date')}</Label>
                     <p className="text-sm font-medium">{formatDate(viewChallan.date)}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">ग्राहक / Buyer</Label>
+                    <Label className="text-[11px] text-muted-foreground">{t('challan.buyer')}</Label>
                     <p className="text-sm font-medium">{viewChallan.buyerName}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">गाड़ी / Vehicle</Label>
+                    <Label className="text-[11px] text-muted-foreground">{t('challan.vehicleNumber')}</Label>
                     <p className="text-sm font-medium font-mono">{viewChallan.vehicleNo}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">डिलीवरी / Delivery</Label>
+                    <Label className="text-[11px] text-muted-foreground">{t('challan.deliveryLocation')}</Label>
                     <p className="text-sm font-medium">{viewChallan.deliveryLocation}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">भेज / Consignment</Label>
+                    <Label className="text-[11px] text-muted-foreground">{t('challan.consignmentRef')}</Label>
                     <p className="text-sm font-medium font-mono">{viewChallan.consignmentId}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">स्थिति / Status</Label>
+                    <Label className="text-[11px] text-muted-foreground">{t('common.status')}</Label>
                     <Badge
                       variant="outline"
                       className={`text-[11px] px-2.5 py-0.5 ${statusConfig[viewChallan.status]?.color || ''}`}
@@ -1059,11 +1061,11 @@ export default function ChallanManagement() {
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513]">
-                        <TableHead className="text-white text-xs">ग्रेड/Grade</TableHead>
-                        <TableHead className="text-white text-xs text-right">पैकेट/Packets</TableHead>
-                        <TableHead className="text-white text-xs text-right">वजन/Weight</TableHead>
-                        <TableHead className="text-white text-xs text-right">दर/Rate</TableHead>
-                        <TableHead className="text-white text-xs text-right">मोट/Total</TableHead>
+                        <TableHead className="text-white text-xs">{t('challan.grade')}</TableHead>
+                        <TableHead className="text-white text-xs text-right">{t('challan.totalBags')}</TableHead>
+                        <TableHead className="text-white text-xs text-right">{t('stock.weight')}</TableHead>
+                        <TableHead className="text-white text-xs text-right">{t('challan.rate')}</TableHead>
+                        <TableHead className="text-white text-xs text-right">{t('common.total')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1090,20 +1092,20 @@ export default function ChallanManagement() {
                 <div className="rounded-xl border-2 border-[#D4A03C]/30 bg-gradient-to-br from-amber-50/60 to-orange-50/40 p-4 flex items-center justify-between">
                   <div className="flex gap-6">
                     <div>
-                      <p className="text-[11px] text-[#8B4513]/70">कुल पैकेट / Total Packets</p>
+                      <p className="text-[11px] text-[#8B4513]/70">{t('challan.totalBags')}</p>
                       <p className="font-bold font-mono tabular-nums text-[#3D2B1F]">
                         {viewChallan.totalPackets.toLocaleString('en-IN')}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-[#8B4513]/70">कुल वजन / Total Weight</p>
+                      <p className="text-[11px] text-[#8B4513]/70">{t('stock.weight')}</p>
                       <p className="font-bold font-mono tabular-nums text-[#3D2B1F]">
                         {viewChallan.totalWeight.toLocaleString('en-IN')} kg
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] text-[#8B4513]/70">कुल राशि / Total Amount</p>
+                    <p className="text-[11px] text-[#8B4513]/70">{t('challan.totalValue')}</p>
                     <p className="text-xl font-bold font-mono tabular-nums text-[#C4652A]">
                       {formatINR(viewChallan.totalAmount)}
                     </p>
@@ -1125,7 +1127,7 @@ export default function ChallanManagement() {
               <div className="flex size-8 items-center justify-center rounded-lg bg-[#C4652A]/10">
                 <Printer className="size-4 text-[#C4652A]" />
               </div>
-              प्रिंट पूर्वावलोकन / Print Preview — {printChallan?.id}
+              {t('common.print')} {t('challan.challanDetails')} — {printChallan?.id}
             </DialogTitle>
           </DialogHeader>
 
@@ -1137,7 +1139,7 @@ export default function ChallanManagement() {
                 M/s. Mahalakshmi Company
               </h1>
               <p className="text-[12px] text-[#8B4513] mt-1 font-semibold">
-                Potato, Onion &amp; Garlic Commission Agents | आलू, प्याज व लहसुन कमीशन एजेंट
+                Potato, Onion &amp; Garlic Commission Agents | {t('app.subtitle')}
               </p>
               <p className="text-[10px] text-gray-500 mt-0.5">
                 APMC Market Yard &middot; Ph: 0253-1234567 &middot; GSTIN: 27AABCM1234F1Z5
@@ -1150,7 +1152,7 @@ export default function ChallanManagement() {
                 CHALLAN
               </h2>
               <span className="block text-[12px] tracking-[1px] text-[#8B4513] font-semibold">
-                चालान
+                {t('challan.title')}
               </span>
             </div>
 
@@ -1160,37 +1162,37 @@ export default function ChallanManagement() {
                 <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 mb-4 text-[12.5px]">
                   <div className="flex gap-2">
                     <span className="font-bold text-[#3D2B1F] min-w-[150px]">
-                      चालान नं / Challan No:
+                      {t('challan.challanNumber')}:
                     </span>
                     <span className="font-mono">{printChallan.id}</span>
                   </div>
                   <div className="flex gap-2">
                     <span className="font-bold text-[#3D2B1F] min-w-[150px]">
-                      तारीख / Date:
+                      {t('common.date')}:
                     </span>
                     <span>{formatDate(printChallan.date)}</span>
                   </div>
                   <div className="flex gap-2">
                     <span className="font-bold text-[#3D2B1F] min-w-[150px]">
-                      ग्राहक / Buyer:
+                      {t('challan.buyer')}:
                     </span>
                     <span>{printChallan.buyerName}</span>
                   </div>
                   <div className="flex gap-2">
                     <span className="font-bold text-[#3D2B1F] min-w-[150px]">
-                      गाड़ी नं / Vehicle No:
+                      {t('challan.vehicleNumber')}:
                     </span>
                     <span className="font-mono">{printChallan.vehicleNo}</span>
                   </div>
                   <div className="flex gap-2">
                     <span className="font-bold text-[#3D2B1F] min-w-[150px]">
-                      डिलीवरी / Delivery At:
+                      {t('challan.deliveryLocation')} At:
                     </span>
                     <span>{printChallan.deliveryLocation}</span>
                   </div>
                   <div className="flex gap-2">
                     <span className="font-bold text-[#3D2B1F] min-w-[150px]">
-                      भेज / Consignment:
+                      {t('challan.consignmentRef')}:
                     </span>
                     <span className="font-mono">{printChallan.consignmentId}</span>
                   </div>
@@ -1204,22 +1206,22 @@ export default function ChallanManagement() {
                         #
                       </th>
                       <th className="border border-[#3D2B1F] px-2 py-1.5 text-white text-[11px] text-center font-semibold">
-                        पण्य/Item
+                        {t('challan.grade')}
                       </th>
                       <th className="border border-[#3D2B1F] px-2 py-1.5 text-white text-[11px] text-center font-semibold">
-                        ग्रेड/Grade
+                        {t('challan.grade')}
                       </th>
                       <th className="border border-[#3D2B1F] px-2 py-1.5 text-white text-[11px] text-center font-semibold">
-                        पैकेट/Packets
+                        {t('challan.totalBags')}
                       </th>
                       <th className="border border-[#3D2B1F] px-2 py-1.5 text-white text-[11px] text-center font-semibold">
-                        वजन/Weight
+                        {t('stock.weight')}
                       </th>
                       <th className="border border-[#3D2B1F] px-2 py-1.5 text-white text-[11px] text-center font-semibold">
-                        दर/Rate
+                        {t('challan.rate')}
                       </th>
                       <th className="border border-[#3D2B1F] px-2 py-1.5 text-white text-[11px] text-center font-semibold">
-                        मोट/Total
+                        {t('common.total')}
                       </th>
                     </tr>
                   </thead>
@@ -1230,7 +1232,7 @@ export default function ChallanManagement() {
                           {idx + 1}
                         </td>
                         <td className="border border-[#3D2B1F] px-2 py-1.5 text-center text-[11px]">
-                          प्याज
+                          {t('stock.commodity')}
                         </td>
                         <td className="border border-[#3D2B1F] px-2 py-1.5 text-center text-[11px] font-semibold">
                           {item.grade}
@@ -1252,7 +1254,7 @@ export default function ChallanManagement() {
                     {/* Total Row */}
                     <tr className="bg-[#FFF8F0] font-bold">
                       <td className="border border-[#3D2B1F] px-2 py-1.5 text-center text-[11px]" colSpan={3}>
-                        योग / TOTAL
+                        {t('common.grandTotal')}
                       </td>
                       <td className="border border-[#3D2B1F] px-2 py-1.5 text-right text-[11px] font-mono">
                         {printChallan.totalPackets.toLocaleString('en-IN')}
@@ -1270,7 +1272,7 @@ export default function ChallanManagement() {
 
                 {printChallan.remarks && (
                   <p className="text-[11px] text-gray-600 mb-6">
-                    <span className="font-bold text-[#3D2B1F]">टिप्पणी / Remarks:</span>{' '}
+                    <span className="font-bold text-[#3D2B1F]">{t('common.remarks')}:</span>{' '}
                     {printChallan.remarks}
                   </p>
                 )}
@@ -1278,23 +1280,23 @@ export default function ChallanManagement() {
                 {/* Disclaimer */}
                 <div className="text-center border-t border-dashed border-gray-300 pt-2 mb-4">
                   <p className="text-[10px] text-gray-500 font-medium">
-                    Claims if any must be intimated in time | दावे हों तो समय पर सूचित करें
+                    Claims if any must be intimated in time | {t('challan.challanDetails')}
                   </p>
                 </div>
 
                 {/* Signatures */}
                 <div className="flex justify-between mt-8 text-[12px] text-[#3D2B1F] font-semibold">
                   <div className="border-t border-[#3D2B1F] w-[210px] pt-1.5 text-center">
-                    प्राप्तकर्ता / Received By
+                    {t('challan.buyer')}
                   </div>
                   <div className="border-t border-[#3D2B1F] w-[210px] pt-1.5 text-center">
-                    अधिकृत हस्ताक्षर / Authorized Signatory
+                    {t('challan.authorizedSign')}
                   </div>
                 </div>
 
                 <p className="text-[9px] text-gray-400 text-center mt-4">
                   This is a computer-generated document. &middot; M/s. Mahalakshmi Company &middot;
-                  यह कंप्यूटर द्वारा बनाया गया दस्तावेज़ है।
+                  {t('challan.challanDetails')}
                 </p>
               </>
             )}
@@ -1306,13 +1308,13 @@ export default function ChallanManagement() {
               className="border-amber-200/60"
               onClick={() => setPrintDialogOpen(false)}
             >
-              बंद करें / Close
+              {t('common.close')}
             </Button>
             <Button
               className="gap-1.5 bg-gradient-to-r from-[#8B4513] to-[#C4652A] text-white shadow-md hover:shadow-lg hover:scale-[1.02] transition-all border-0"
               onClick={handleActualPrint}
             >
-              <Printer className="size-4" /> प्रिंट / Print
+              <Printer className="size-4" /> {t('common.print')}
             </Button>
           </div>
         </DialogContent>

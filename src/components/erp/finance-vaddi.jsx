@@ -35,6 +35,7 @@ import {
   financeAmountWithdrawals,
 } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -183,6 +184,7 @@ const computePartyVaddi = (partyId) => {
 
 export default function FinanceVaddi() {
   const { currentUser } = useAppStore()
+  const t = useTranslation()
 
   // Compute all party vaddi data
   const allPartyData = useMemo(() => {
@@ -378,16 +380,16 @@ export default function FinanceVaddi() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              वड्डी गणना एवं निकासी <span className="text-[#8B4513]">/</span> Vaddi Calculation & Withdrawal
+              {t('finance.vaddiManagement')}
             </h1>
             <p className="text-sm text-muted-foreground">
-              मा० महालक्ष्मी &mdash; वड्डी प्रबंधन एवं भुगतान
+              {t('app.companyName')} — {t('finance.vaddiManagementPayment')}
             </p>
           </div>
         </div>
         <Badge variant="outline" className="w-fit gap-1.5 text-xs border-amber-200 text-amber-800 bg-amber-50/50 px-3 py-1.5">
           <span className="size-2 rounded-full bg-[#D4A03C] animate-pulse" />
-          {enrichedPartyData.length} पार्टियाँ / Parties &middot; {formatINR(summary.totalPending)} बकाया
+          {enrichedPartyData.length} {t('finance.totalParties')} &middot; {formatINR(summary.totalPending)} {t('finance.pendingVaddi')}
         </Badge>
       </div>
 
@@ -399,7 +401,7 @@ export default function FinanceVaddi() {
               <Clock className="size-6 text-orange-700" />
             </div>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">बकाया वड्डी / Pending Vaddi</p>
+              <p className="text-xs font-medium text-muted-foreground">{t('finance.pendingVaddi')}</p>
               <p className="text-2xl font-bold font-mono tabular-nums text-orange-800">{formatINR(summary.totalPending)}</p>
             </div>
           </CardContent>
@@ -411,7 +413,7 @@ export default function FinanceVaddi() {
               <CheckCircle2 className="size-6 text-emerald-700" />
             </div>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">कुल वड्डी चुकाई / Total Vaddi Paid</p>
+              <p className="text-xs font-medium text-muted-foreground">{t('finance.totalVaddiPaid')}</p>
               <p className="text-2xl font-bold font-mono tabular-nums text-emerald-800">{formatINR(summary.totalPaid)}</p>
             </div>
           </CardContent>
@@ -423,7 +425,7 @@ export default function FinanceVaddi() {
               <Wallet className="size-6 text-amber-700" />
             </div>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">इस माह की निकासी / This Month Withdrawn</p>
+              <p className="text-xs font-medium text-muted-foreground">{t('finance.thisMonthWithdrawn')}</p>
               <p className="text-2xl font-bold font-mono tabular-nums text-amber-800">{formatINR(summary.withdrawnThisMonth)}</p>
             </div>
           </CardContent>
@@ -435,9 +437,9 @@ export default function FinanceVaddi() {
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3">
             <div className="w-full flex-1 space-y-1.5">
-              <Label className="text-[11px] font-medium text-muted-foreground">खोजें / Search Party</Label>
+              <Label className="text-[11px] font-medium text-muted-foreground">{t('common.search')}</Label>
               <Input
-                placeholder="पार्टी का नाम खोजें... / Search by party name..."
+                placeholder={t('finance.searchParty')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="h-9 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
@@ -445,7 +447,7 @@ export default function FinanceVaddi() {
             </div>
             {searchQuery && (
               <Button variant="ghost" size="sm" className="h-9 gap-1 text-muted-foreground hover:bg-amber-50" onClick={() => setSearchQuery('')}>
-                <X className="size-3.5" /> साफ़ / Clear
+                <X className="size-3.5" /> {t('common.clear')}
               </Button>
             )}
           </div>
@@ -459,11 +461,11 @@ export default function FinanceVaddi() {
             <div className="flex items-center gap-2">
               <div className="size-2 rounded-full bg-[#C4652A]" />
               <CardTitle className="text-base text-[#3D2B1F]">
-                वड्डी अवलोकन / Vaddi Overview
+                {t('finance.vaddiOverview')}
               </CardTitle>
             </div>
             <Badge variant="outline" className="text-[10px] border-amber-200 text-amber-700 bg-amber-50/50">
-              {filteredData.length} पार्टियाँ
+              {filteredData.length} {t('finance.totalParties')}
             </Badge>
           </div>
         </CardHeader>
@@ -472,14 +474,14 @@ export default function FinanceVaddi() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
-                  <TableHead className="text-white font-semibold text-xs">पार्टी / Party Name</TableHead>
-                  <TableHead className="text-white font-semibold text-xs text-right">बैलेंस / Balance (₹)</TableHead>
-                  <TableHead className="text-white font-semibold text-xs text-center">वड्डी % / ROI</TableHead>
-                  <TableHead className="text-white font-semibold text-xs text-right">वड्डी अर्जित / Earned (₹)</TableHead>
-                  <TableHead className="text-white font-semibold text-xs text-right">वड्डी ली / Taken (₹)</TableHead>
-                  <TableHead className="text-white font-semibold text-xs text-right">बकाया वड्डी / Pending (₹)</TableHead>
-                  <TableHead className="text-white font-semibold text-xs">अंतिम तारीख / Last Date</TableHead>
-                  <TableHead className="text-white font-semibold text-xs text-center">कार्य / Actions</TableHead>
+                  <TableHead className="text-white font-semibold text-xs">{t('finance.partyName')}</TableHead>
+                  <TableHead className="text-white font-semibold text-xs text-right">{t('finance.balance')} (₹)</TableHead>
+                  <TableHead className="text-white font-semibold text-xs text-center">{t('finance.roiPct')}</TableHead>
+                  <TableHead className="text-white font-semibold text-xs text-right">{t('finance.vaddiEarned')} (₹)</TableHead>
+                  <TableHead className="text-white font-semibold text-xs text-right">{t('finance.vaddiTaken')} (₹)</TableHead>
+                  <TableHead className="text-white font-semibold text-xs text-right">{t('finance.pendingVaddi')} (₹)</TableHead>
+                  <TableHead className="text-white font-semibold text-xs">{t('finance.lastVaddiDate')}</TableHead>
+                  <TableHead className="text-white font-semibold text-xs text-center">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -488,8 +490,8 @@ export default function FinanceVaddi() {
                     <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
                       <div className="flex flex-col items-center gap-2">
                         <Calculator className="size-8 text-muted-foreground/30" />
-                        <p className="text-sm">कोई पार्टी नहीं मिली / No parties found</p>
-                        <p className="text-xs text-muted-foreground/60">खोज बदलें या नई पार्टी जोड़ें</p>
+                        <p className="text-sm">{t('finance.noPartiesFoundVaddi')}</p>
+                        <p className="text-xs text-muted-foreground/60">{t('finance.changeFiltersOrAdd')}</p>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -551,7 +553,7 @@ export default function FinanceVaddi() {
                                       <ArrowDownToLine className="size-3.5" />
                                     </Button>
                                   </TooltipTrigger>
-                                  <TooltipContent side="bottom" className="text-xs">वड्डी निकालें / Withdraw</TooltipContent>
+                                  <TooltipContent side="bottom" className="text-xs">{t('finance.vaddiWithdrawal')}</TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
 
@@ -567,7 +569,7 @@ export default function FinanceVaddi() {
                                         const receiptData = `Party: ${pd.partyName}\nBalance: ${formatINR(pd.currentBalance)}\nVaddi Earned: ${formatINR(pd.totalVaddiEarned)}\nVaddi Taken: ${formatINR(pd.vaddiTaken)}\nPending: ${formatINR(pd.pendingVaddi)}`
                                         const win = window.open('', '_blank', 'width=400,height=400')
                                         if (win) {
-                                          win.document.write(`<html><head><title>Vaddi Receipt - ${pd.partyName}</title><style>body{font-family:monospace;padding:20px;}h2{color:#3D2B1F;}pre{background:#f5f0eb;padding:12px;border-radius:8px;}</style></head><body><h2>वड्डी रसीद / Vaddi Receipt</h2><pre>${receiptData}</pre><p style="margin-top:16px;color:#999;font-size:12px;">मा० महालक्ष्मी &mdash; ${new Date().toLocaleDateString('en-IN')}</p></body></html>`)
+                                          win.document.write(`<html><head><title>Vaddi Receipt - ${pd.partyName}</title><style>body{font-family:monospace;padding:20px;}h2{color:#3D2B1F;}pre{background:#f5f0eb;padding:12px;border-radius:8px;}</style></head><body><h2>${t('finance.vaddiReceipt')}</h2><pre>${receiptData}</pre><p style="margin-top:16px;color:#999;font-size:12px;">${t('app.companyName')} &mdash; ${new Date().toLocaleDateString('en-IN')}</p></body></html>`)
                                           win.document.close()
                                         }
                                       }}
@@ -575,7 +577,7 @@ export default function FinanceVaddi() {
                                       <Printer className="size-3.5" />
                                     </Button>
                                   </TooltipTrigger>
-                                  <TooltipContent side="bottom" className="text-xs">रसीद प्रिंट / Print Receipt</TooltipContent>
+                                  <TooltipContent side="bottom" className="text-xs">{t('finance.printReceipt')}</TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
 
@@ -591,7 +593,7 @@ export default function FinanceVaddi() {
                                       <Sliders className="size-3.5" />
                                     </Button>
                                   </TooltipTrigger>
-                                  <TooltipContent side="bottom" className="text-xs">समायोजन / Add Adjustment</TooltipContent>
+                                  <TooltipContent side="bottom" className="text-xs">{t('finance.addAdjustment')}</TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
 
@@ -607,7 +609,7 @@ export default function FinanceVaddi() {
                                       {isSelected ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
                                     </Button>
                                   </TooltipTrigger>
-                                  <TooltipContent side="bottom" className="text-xs">मासिक विवरण / Monthly View</TooltipContent>
+                                  <TooltipContent side="bottom" className="text-xs">{t('finance.monthlyVaddiBreakdown')}</TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
                             </div>
@@ -622,26 +624,26 @@ export default function FinanceVaddi() {
                                 <div className="flex items-center gap-2 mb-3">
                                   <CalendarDays className="size-4 text-[#8B4513]" />
                                   <span className="text-sm font-semibold text-[#3D2B1F]">
-                                    मासिक वड्डी विवरण / Monthly Vaddi Breakdown &mdash; {pd.partyName}
+                                    {t('finance.monthlyVaddiBreakdown')} &mdash; {pd.partyName}
                                   </span>
                                   <Badge variant="outline" className="text-[10px] border-amber-200 text-amber-700 bg-amber-50/50 ml-2">
-                                    {pd.accruals.length} महीने
+                                    {pd.accruals.length} {t('finance.monthly')}
                                   </Badge>
                                 </div>
 
                                 {/* Check which months are already paid */}
                                 {pd.accruals.length === 0 ? (
-                                  <p className="text-sm text-muted-foreground py-4 text-center">कोई वड्डी अर्जित नहीं / No vaddi accrued yet</p>
+                                  <p className="text-sm text-muted-foreground py-4 text-center">{t('finance.noVaddiAccrued')}</p>
                                 ) : (
                                   <div className="overflow-x-auto rounded-lg border border-amber-100/60">
                                     <Table>
                                       <TableHeader>
                                         <TableRow className="bg-gradient-to-r from-amber-100/80 to-amber-50/80">
-                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs">महीना / Month</TableHead>
-                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs text-right">बैलेंस / Balance (₹)</TableHead>
-                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs text-center">वड्डी % / ROI</TableHead>
-                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs text-right">वड्डी राशि / Vaddi (₹)</TableHead>
-                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs text-center">स्थिति / Status</TableHead>
+                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs">{t('common.date')}</TableHead>
+                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs text-right">{t('finance.balance')} (₹)</TableHead>
+                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs text-center">{t('finance.roiPct')}</TableHead>
+                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs text-right">{t('finance.vaddi')} (₹)</TableHead>
+                                          <TableHead className="text-[#3D2B1F] font-semibold text-xs text-center">{t('common.status')}</TableHead>
                                         </TableRow>
                                       </TableHeader>
                                       <TableBody>
@@ -682,11 +684,11 @@ export default function FinanceVaddi() {
                                               <TableCell className="text-center">
                                                 {isPaidMonth ? (
                                                   <Badge variant="outline" className="gap-1 text-[10px] px-2 py-0.5 bg-emerald-50 text-emerald-700 border-emerald-200">
-                                                    <CheckCircle2 className="size-3" /> चुकाया / Paid
+                                                    <CheckCircle2 className="size-3" /> {t('common.paid')}
                                                   </Badge>
                                                 ) : (
                                                   <Badge variant="outline" className="gap-1 text-[10px] px-2 py-0.5 bg-orange-50 text-orange-700 border-orange-200">
-                                                    <Clock className="size-3" /> बकाया / Pending
+                                                    <Clock className="size-3" /> {t('common.pending')}
                                                   </Badge>
                                                 )}
                                               </TableCell>
@@ -695,13 +697,13 @@ export default function FinanceVaddi() {
                                         })}
                                         {/* Totals row */}
                                         <TableRow className="bg-gradient-to-r from-amber-50/60 to-orange-50/40 font-semibold">
-                                          <TableCell className="text-xs text-[#3D2B1F]">कुल / Total</TableCell>
+                                          <TableCell className="text-xs text-[#3D2B1F]">{t('common.total')}</TableCell>
                                           <TableCell className="text-right text-xs font-mono tabular-nums text-[#3D2B1F]">{formatINR(pd.currentBalance)}</TableCell>
                                           <TableCell />
                                           <TableCell className="text-right text-xs font-bold font-mono tabular-nums text-emerald-700">{formatINR(pd.totalVaddiEarned)}</TableCell>
                                           <TableCell className="text-center">
                                             <Badge className="gap-1 text-[10px] bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] text-white border-0 px-2">
-                                              बकाया: {formatINR(pd.pendingVaddi)}
+                                              {t('finance.pendingVaddiLabel')}: {formatINR(pd.pendingVaddi)}
                                             </Badge>
                                           </TableCell>
                                         </TableRow>
@@ -714,7 +716,7 @@ export default function FinanceVaddi() {
                                 <div className="mt-4">
                                   <div className="flex items-center gap-2 mb-2">
                                     <FileText className="size-4 text-[#8B4513]" />
-                                    <span className="text-xs font-semibold text-[#3D2B1F]">प्रविष्टि विवरण / Entry Details</span>
+                                    <span className="text-xs font-semibold text-[#3D2B1F]">{t('finance.entryDetails')}</span>
                                   </div>
                                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                     {pd.entries.map((entry) => (
@@ -726,7 +728,7 @@ export default function FinanceVaddi() {
                                           </Badge>
                                         </div>
                                         <div className="flex justify-between text-muted-foreground">
-                                          <span>राशि / Amount</span>
+                                          <span>{t('common.amount')}</span>
                                           <span className="font-mono font-semibold text-[#3D2B1F]">{formatINR(entry.amountGiven)}</span>
                                         </div>
                                         <div className="flex justify-between text-muted-foreground">
@@ -734,11 +736,11 @@ export default function FinanceVaddi() {
                                           <span className="font-semibold">{entry.roiPct}%</span>
                                         </div>
                                         <div className="flex justify-between text-muted-foreground">
-                                          <span>वड्डी आरंभ / Start</span>
+                                          <span>{t('finance.vaddiStartLabel')}</span>
                                           <span>{new Date(entry.vaddiStartDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' })}</span>
                                         </div>
                                         <div className="flex justify-between text-muted-foreground">
-                                          <span>भुगतान / Mode</span>
+                                          <span>{t('finance.modeLabel')}</span>
                                           <span className="flex items-center gap-1">
                                             <PaymentModeIcon mode={entry.paymentMode} />
                                             {entry.paymentMode}
@@ -754,7 +756,7 @@ export default function FinanceVaddi() {
                                   <div className="mt-4">
                                     <div className="flex items-center gap-2 mb-2">
                                       <ArrowDownToLine className="size-4 text-emerald-600" />
-                                      <span className="text-xs font-semibold text-[#3D2B1F]">हालिया वड्डी निकासी / Recent Vaddi Withdrawals</span>
+                                      <span className="text-xs font-semibold text-[#3D2B1F]">{t('finance.recentVaddiWithdrawals')}</span>
                                     </div>
                                     <div className="flex gap-2 flex-wrap">
                                       {pd.vaddiWithdrawals.map((vw) => (
@@ -775,7 +777,7 @@ export default function FinanceVaddi() {
                                   <div className="mt-4">
                                     <div className="flex items-center gap-2 mb-2">
                                       <Sliders className="size-4 text-violet-600" />
-                                      <span className="text-xs font-semibold text-[#3D2B1F]">समायोजन / Adjustments</span>
+                                      <span className="text-xs font-semibold text-[#3D2B1F]">{t('finance.adjustments')}</span>
                                     </div>
                                     <div className="flex gap-2 flex-wrap">
                                       {localAdjustments.filter((a) => a.partyId === pd.partyId).map((adj) => (
@@ -813,10 +815,10 @@ export default function FinanceVaddi() {
               </div>
               <div>
                 <DialogTitle className="text-[#3D2B1F]">
-                  वड्डी निकासी / Withdraw Vaddi
+                  {t('finance.vaddiWithdrawal')}
                 </DialogTitle>
                 <DialogDescription className="text-xs">
-                  पार्टी की वड्डी राशि निकालें और भुगतान दर्ज करें
+                  {t('finance.vaddiManagementPayment')}
                 </DialogDescription>
               </div>
             </div>
@@ -827,23 +829,23 @@ export default function FinanceVaddi() {
               {/* Party info */}
               <div className="rounded-lg bg-amber-50/50 border border-amber-100/60 p-3 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">पार्टी / Party</span>
+                  <span className="text-xs text-muted-foreground">{t('finance.partyLabel')}</span>
                   <span className="text-sm font-semibold text-[#3D2B1F]">{withdrawPartyData.partyName}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">बैलेंस / Balance</span>
+                  <span className="text-xs text-muted-foreground">{t('finance.balanceLabel')}</span>
                   <span className="text-sm font-mono font-semibold text-[#3D2B1F]">{formatINR(withdrawPartyData.currentBalance)}</span>
                 </div>
                 <Separator className="bg-amber-200/40" />
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">बकाया वड्डी / Pending Vaddi</span>
+                  <span className="text-xs text-muted-foreground">{t('finance.pendingVaddiLabel')}</span>
                   <span className="text-sm font-bold font-mono text-red-600">{formatINR(withdrawPartyData.pendingVaddi)}</span>
                 </div>
               </div>
 
               {/* Vaddi Amount */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">वड्डी राशि / Vaddi Amount <span className="text-red-400">*</span></Label>
+                <Label className="text-xs font-medium text-muted-foreground">{t('finance.vaddiAmountLabel')} <span className="text-red-400">*</span></Label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-[#C4652A]">₹</span>
                   <Input
@@ -857,27 +859,27 @@ export default function FinanceVaddi() {
                 </div>
                 {Number(withdrawAmount) > withdrawPartyData.pendingVaddi && (
                   <p className="text-[10px] text-red-500 flex items-center gap-1">
-                    <AlertCircle className="size-3" /> राशि बकाया वड्डी से अधिक है / Amount exceeds pending vaddi
+                    <AlertCircle className="size-3" /> {t('finance.amountExceedsPendingVaddi')}
                   </p>
                 )}
               </div>
 
               {/* Payment Mode */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">भुगतान माध्यम / Payment Mode</Label>
+                <Label className="text-xs font-medium text-muted-foreground">{t('finance.paymentTypeLabel')}</Label>
                 <Select value={withdrawPaymentMode} onValueChange={setWithdrawPaymentMode}>
                   <SelectTrigger className="w-full h-10 border-amber-200/60">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Cash">
-                      <span className="flex items-center gap-2"><Banknote className="size-4" /> कैश / Cash</span>
+                      <span className="flex items-center gap-2"><Banknote className="size-4" /> {t('finance.cashLabel')}</span>
                     </SelectItem>
                     <SelectItem value="Bank">
-                      <span className="flex items-center gap-2"><CreditCard className="size-4" /> बैंक / Bank</span>
+                      <span className="flex items-center gap-2"><CreditCard className="size-4" /> {t('finance.bankLabel')}</span>
                     </SelectItem>
                     <SelectItem value="UPI">
-                      <span className="flex items-center gap-2"><Smartphone className="size-4" /> यूपीआई / UPI</span>
+                      <span className="flex items-center gap-2"><Smartphone className="size-4" /> {t('finance.upiLabel')}</span>
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -885,12 +887,12 @@ export default function FinanceVaddi() {
 
               {/* Remarks */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">टिप्पणी / Remarks</Label>
+                <Label className="text-xs font-medium text-muted-foreground">{t('finance.remarksLabel')}</Label>
                 <Textarea
                   value={withdrawRemarks}
                   onChange={(e) => setWithdrawRemarks(e.target.value)}
                   className="border-amber-200/60 focus-visible:ring-[#C4652A]/30 min-h-[80px]"
-                  placeholder="वैकल्पिक टिप्पणी..."
+                  placeholder={t('finance.additionalNotes')}
                 />
               </div>
             </div>
@@ -898,14 +900,14 @@ export default function FinanceVaddi() {
 
           <DialogFooter className="gap-2">
             <Button variant="outline" className="border-amber-200/60 text-[#8B4513] hover:bg-amber-50" onClick={() => setWithdrawDialogOpen(false)}>
-              <X className="size-4 mr-1" /> रद्द / Cancel
+              <X className="size-4 mr-1" /> {t('finance.cancelLabel')}
             </Button>
             <Button
               className="gap-1.5 bg-gradient-to-r from-[#8B4513] to-[#C4652A] text-white shadow-md shadow-[#C4652A]/20 hover:scale-[1.02] transition-transform border-0"
               onClick={handleSaveWithdraw}
               disabled={!withdrawAmount || Number(withdrawAmount) <= 0}
             >
-              <Save className="size-4" /> सेव करें / Save
+              <Save className="size-4" /> {t('finance.saveLabel')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -921,10 +923,10 @@ export default function FinanceVaddi() {
               </div>
               <div>
                 <DialogTitle className="text-[#3D2B1F]">
-                  समायोजन जोड़ें / Add Adjustment
+                  {t('finance.addVaddiAdjustment')}
                 </DialogTitle>
                 <DialogDescription className="text-xs">
-                  वड्डी में समायोजन (+/-) जोड़ें
+                  {t('finance.deductVaddiAdjustment')}
                 </DialogDescription>
               </div>
             </div>
@@ -935,18 +937,18 @@ export default function FinanceVaddi() {
               {/* Party info */}
               <div className="rounded-lg bg-violet-50/40 border border-violet-100/60 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">पार्टी / Party</span>
+                  <span className="text-xs text-muted-foreground">{t('finance.partyLabel')}</span>
                   <span className="text-sm font-semibold text-[#3D2B1F]">{adjustPartyData.partyName}</span>
                 </div>
                 <div className="flex items-center justify-between mt-1">
-                  <span className="text-xs text-muted-foreground">वर्तमान वड्डी अर्जित / Current Earned</span>
+                  <span className="text-xs text-muted-foreground">{t('finance.currentEarned')}</span>
                   <span className="text-sm font-mono font-semibold text-emerald-700">{formatINR(adjustPartyData.totalVaddiEarned)}</span>
                 </div>
               </div>
 
               {/* Direction Toggle */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">समायोजन प्रकार / Adjustment Type</Label>
+                <Label className="text-xs font-medium text-muted-foreground">{t('finance.adjustmentType')}</Label>
                 <div className="flex gap-2">
                   <Button
                     type="button"
@@ -954,7 +956,7 @@ export default function FinanceVaddi() {
                     className={`flex-1 gap-1.5 h-10 ${adjustDirection === '+' ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-0' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`}
                     onClick={() => setAdjustDirection('+')}
                   >
-                    <Plus className="size-4" /> जोड़ें / Add
+                    <Plus className="size-4" /> {t('finance.addLabel')}
                   </Button>
                   <Button
                     type="button"
@@ -962,14 +964,14 @@ export default function FinanceVaddi() {
                     className={`flex-1 gap-1.5 h-10 ${adjustDirection === '-' ? 'bg-red-600 hover:bg-red-700 text-white border-0' : 'border-red-200 text-red-700 hover:bg-red-50'}`}
                     onClick={() => setAdjustDirection('-')}
                   >
-                    <Minus className="size-4" /> घटाएं / Deduct
+                    <Minus className="size-4" /> {t('finance.deductLabel')}
                   </Button>
                 </div>
               </div>
 
               {/* Adjustment Amount */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">समायोजन राशि / Adjustment Amount <span className="text-red-400">*</span></Label>
+                <Label className="text-xs font-medium text-muted-foreground">{t('finance.adjustmentAmountLabel')} <span className="text-red-400">*</span></Label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-[#C4652A]">
                     {adjustDirection === '+' ? '+₹' : '-₹'}
@@ -986,12 +988,12 @@ export default function FinanceVaddi() {
 
               {/* Reason */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">कारण / Reason <span className="text-red-400">*</span></Label>
+                <Label className="text-xs font-medium text-muted-foreground">{t('finance.reasonLabel')} <span className="text-red-400">*</span></Label>
                 <Textarea
                   value={adjustReason}
                   onChange={(e) => setAdjustReason(e.target.value)}
                   className="border-amber-200/60 focus-visible:ring-[#C4652A]/30 min-h-[80px]"
-                  placeholder="समायोजन का कारण बताएं..."
+                  placeholder={t('finance.adjustmentReason')}
                 />
               </div>
 
@@ -999,13 +1001,13 @@ export default function FinanceVaddi() {
               {adjustAmount && Number(adjustAmount) > 0 && (
                 <div className="rounded-lg bg-amber-50/50 border border-amber-100/60 p-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">नई वड्डी अर्जित / New Earned</span>
+                    <span className="text-xs text-muted-foreground">{t('finance.newEarned')}</span>
                     <span className={`text-sm font-bold font-mono ${adjustDirection === '+' ? 'text-emerald-700' : 'text-red-600'}`}>
                       {formatINR(adjustPartyData.totalVaddiEarned + (adjustDirection === '+' ? Number(adjustAmount) : -Number(adjustAmount)))}
                     </span>
                   </div>
                   <div className="flex items-center justify-between mt-1">
-                    <span className="text-xs text-muted-foreground">नई बकाया / New Pending</span>
+                    <span className="text-xs text-muted-foreground">{t('finance.newPending')}</span>
                     <span className="text-sm font-bold font-mono text-[#3D2B1F]">
                       {formatINR(adjustPartyData.pendingVaddi + (adjustDirection === '+' ? Number(adjustAmount) : -Number(adjustAmount)))}
                     </span>
@@ -1017,14 +1019,14 @@ export default function FinanceVaddi() {
 
           <DialogFooter className="gap-2">
             <Button variant="outline" className="border-amber-200/60 text-[#8B4513] hover:bg-amber-50" onClick={() => setAdjustDialogOpen(false)}>
-              <X className="size-4 mr-1" /> रद्द / Cancel
+              <X className="size-4 mr-1" /> {t('finance.cancelLabel')}
             </Button>
             <Button
               className="gap-1.5 bg-gradient-to-r from-violet-600 to-violet-700 text-white shadow-md shadow-violet-600/20 hover:scale-[1.02] transition-transform border-0"
               onClick={handleSaveAdjust}
               disabled={!adjustAmount || Number(adjustAmount) <= 0 || !adjustReason.trim()}
             >
-              <Save className="size-4" /> सेव करें / Save
+              <Save className="size-4" /> {t('finance.saveLabel')}
             </Button>
           </DialogFooter>
         </DialogContent>

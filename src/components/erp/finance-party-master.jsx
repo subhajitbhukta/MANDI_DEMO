@@ -32,6 +32,7 @@ import { Separator } from '@/components/ui/separator'
 
 import { financeParties, financeAmountEntries, financeVaddiWithdrawals, financeAmountWithdrawals } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -67,6 +68,7 @@ const createEmptyForm = () => ({
 
 export default function FinancePartyMaster() {
   const { currentUser } = useAppStore()
+  const t = useTranslation()
 
   // ── Party List State ──────────────────────────────────────────────────
   const [parties, setParties] = useState(() =>
@@ -312,10 +314,10 @@ export default function FinancePartyMaster() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              वित्त पार्टी मास्टर <span className="text-[#8B4513]">/</span> Finance Party Master
+              {t('finance.partyMaster')}
             </h1>
             <p className="text-sm text-muted-foreground">
-              मा० महालक्ष्मी &mdash; गोड़ी / वित्त पार्टी प्रबंधन
+              {t('app.companyName')} — {t('finance.moduleTitle')}
             </p>
           </div>
         </div>
@@ -325,7 +327,7 @@ export default function FinancePartyMaster() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
             </span>
-            {summary.totalParties} पार्टी / Parties &middot; {formatINR(summary.totalAmount)}
+            {summary.totalParties} {t('finance.totalParties')} &middot; {formatINR(summary.totalAmount)}
           </Badge>
           <Button
             variant="outline"
@@ -333,7 +335,7 @@ export default function FinancePartyMaster() {
             className="gap-1.5 border-amber-200/60 text-[#8B4513] hover:bg-amber-50 h-9"
             onClick={handleExport}
           >
-            <Download className="size-3.5" /> निर्यात / Export
+            <Download className="size-3.5" /> {t('common.export')}
           </Button>
           <Button
             variant="outline"
@@ -341,13 +343,13 @@ export default function FinancePartyMaster() {
             className="gap-1.5 border-amber-200/60 text-[#8B4513] hover:bg-amber-50 h-9"
             onClick={handlePrint}
           >
-            <Printer className="size-3.5" /> प्रिंट / Print
+            <Printer className="size-3.5" /> {t('common.print')}
           </Button>
           <Button
             className="gap-1.5 bg-gradient-to-r from-[#C4652A] to-[#D4A03C] text-white shadow-md shadow-[#C4652A]/20 hover:scale-[1.02] transition-transform border-0 h-9 px-4"
             onClick={openAddDialog}
           >
-            <Plus className="size-4" /> पार्टी जोड़ें / Add Party
+            <Plus className="size-4" /> {t('finance.addParty')}
           </Button>
         </div>
       </div>
@@ -359,15 +361,15 @@ export default function FinancePartyMaster() {
         <CardContent className="p-4">
           <div className="flex items-center gap-2 mb-3">
             <Filter className="size-4 text-[#8B4513]" />
-            <span className="text-sm font-semibold text-[#3D2B1F]">खोजें और फ़िल्टर / Search & Filter</span>
+            <span className="text-sm font-semibold text-[#3D2B1F]">{t('finance.searchFilter')}</span>
           </div>
           <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3">
             <div className="w-full sm:w-auto flex-1 space-y-1.5">
-              <Label className="text-[11px] font-medium text-muted-foreground">खोजें / Search</Label>
+              <Label className="text-[11px] font-medium text-muted-foreground">{t('common.search')}</Label>
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="पार्टी नाम, मोबाइल, पता... / Search party..."
+                  placeholder={t('finance.searchParty')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="h-9 pl-9 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
@@ -375,13 +377,13 @@ export default function FinancePartyMaster() {
               </div>
             </div>
             <div className="w-full sm:w-[180px] space-y-1.5">
-              <Label className="text-[11px] font-medium text-muted-foreground">वड्डी प्रकार / Vaddi Type</Label>
+              <Label className="text-[11px] font-medium text-muted-foreground">{t('finance.vaddiType')}</Label>
               <Select value={filterVaddiType} onValueChange={setFilterVaddiType}>
                 <SelectTrigger className="h-9 border-amber-200/60">
-                  <SelectValue placeholder="सभी / All" />
+                  <SelectValue placeholder={t('common.all')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">सभी / All</SelectItem>
+                  <SelectItem value="all">{t('common.all')}</SelectItem>
                   {vaddiTypeOptions.map((vt) => (
                     <SelectItem key={vt} value={vt}>{vt}</SelectItem>
                   ))}
@@ -389,15 +391,15 @@ export default function FinancePartyMaster() {
               </Select>
             </div>
             <div className="w-full sm:w-[180px] space-y-1.5">
-              <Label className="text-[11px] font-medium text-muted-foreground">स्थिति / Status</Label>
+              <Label className="text-[11px] font-medium text-muted-foreground">{t('common.status')}</Label>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
                 <SelectTrigger className="h-9 border-amber-200/60">
-                  <SelectValue placeholder="सभी / All" />
+                  <SelectValue placeholder={t('common.all')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">सभी / All</SelectItem>
-                  <SelectItem value="active">सक्रिय / Active</SelectItem>
-                  <SelectItem value="inactive">निष्क्रिय / Inactive</SelectItem>
+                  <SelectItem value="all">{t('common.all')}</SelectItem>
+                  <SelectItem value="active">{t('common.active')}</SelectItem>
+                  <SelectItem value="inactive">{t('common.inactive')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -407,7 +409,7 @@ export default function FinancePartyMaster() {
               className="h-9 gap-1 text-muted-foreground hover:bg-amber-50"
               onClick={clearFilters}
             >
-              <X className="size-3.5" /> साफ़ / Clear
+              <X className="size-3.5" /> {t('common.clear')}
             </Button>
           </div>
         </CardContent>
@@ -421,14 +423,14 @@ export default function FinancePartyMaster() {
           <Table>
             <TableHeader>
               <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
-                <TableHead className="text-white font-semibold text-xs">पार्टी नाम / Party Name</TableHead>
-                <TableHead className="text-white font-semibold text-xs text-right">कुल राशि / Total Given</TableHead>
-                <TableHead className="text-white font-semibold text-xs text-right">चालू बैलेंस / Balance</TableHead>
-                <TableHead className="text-white font-semibold text-xs text-center">वड्डी % / ROI</TableHead>
-                <TableHead className="text-white font-semibold text-xs text-right">बकाया वड्डी / Pending Vaddi</TableHead>
-                <TableHead className="text-white font-semibold text-xs hidden md:table-cell">अंतिम निकासी / Last Withdrawal</TableHead>
-                <TableHead className="text-white font-semibold text-xs text-center">स्थिति / Status</TableHead>
-                <TableHead className="text-white font-semibold text-xs text-center w-[90px]">कार्य / Actions</TableHead>
+                <TableHead className="text-white font-semibold text-xs">{t('finance.partyName')}</TableHead>
+                <TableHead className="text-white font-semibold text-xs text-right">{t('finance.totalAmountGiven')}</TableHead>
+                <TableHead className="text-white font-semibold text-xs text-right">{t('finance.currentBalance')}</TableHead>
+                <TableHead className="text-white font-semibold text-xs text-center">{t('finance.roiPct')}</TableHead>
+                <TableHead className="text-white font-semibold text-xs text-right">{t('finance.pendingVaddi')}</TableHead>
+                <TableHead className="text-white font-semibold text-xs hidden md:table-cell">{t('finance.lastWithdrawal')}</TableHead>
+                <TableHead className="text-white font-semibold text-xs text-center">{t('common.status')}</TableHead>
+                <TableHead className="text-white font-semibold text-xs text-center w-[90px]">{t('common.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -437,8 +439,8 @@ export default function FinancePartyMaster() {
                   <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
                     <div className="flex flex-col items-center gap-2">
                       <Landmark className="size-8 text-muted-foreground/30" />
-                      <p className="text-sm">कोई पार्टी नहीं मिली / No parties found</p>
-                      <p className="text-xs text-muted-foreground/60">फ़िल्टर बदलें या नया पार्टी जोड़ें</p>
+                      <p className="text-sm">{t('finance.noPartiesFound')}</p>
+                      <p className="text-xs text-muted-foreground/60">{t('finance.changeFiltersOrAdd')}</p>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -529,7 +531,7 @@ export default function FinancePartyMaster() {
                               : 'bg-red-50 text-red-600 border-red-200'
                           }`}
                         >
-                          {party.active ? '● सक्रिय / Active' : '● निष्क्रिय / Inactive'}
+                          {party.active ? `● ${t('common.active')}` : `● ${t('common.inactive')}`}
                         </Badge>
                       </TableCell>
 
@@ -576,7 +578,7 @@ export default function FinancePartyMaster() {
               <Users className="size-5 text-amber-700" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">कुल पार्टी / Total Parties</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.totalParties')}</p>
               <p className="text-xl font-bold font-mono tabular-nums text-amber-800">{summary.totalParties}</p>
             </div>
           </CardContent>
@@ -589,7 +591,7 @@ export default function FinancePartyMaster() {
               <IndianRupee className="size-5 text-emerald-700" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">कुल राशि / Total Amount</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.totalAmount')}</p>
               <p className="text-xl font-bold font-mono tabular-nums text-emerald-800">{formatINR(summary.totalAmount)}</p>
             </div>
           </CardContent>
@@ -602,7 +604,7 @@ export default function FinancePartyMaster() {
               <UserCheck className="size-5 text-green-700" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">सक्रिय / Active Parties</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.activeParties')}</p>
               <p className="text-xl font-bold font-mono tabular-nums text-green-800">{summary.activeParties}</p>
             </div>
           </CardContent>
@@ -615,7 +617,7 @@ export default function FinancePartyMaster() {
               <UserX className="size-5 text-red-700" />
             </div>
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">निष्क्रिय / Inactive Parties</p>
+              <p className="text-[11px] font-medium text-muted-foreground">{t('finance.inactiveParties')}</p>
               <p className="text-xl font-bold font-mono tabular-nums text-red-800">{summary.inactiveParties}</p>
             </div>
           </CardContent>
@@ -633,13 +635,13 @@ export default function FinancePartyMaster() {
                 <Landmark className="size-4 text-white" />
               </div>
               {editingParty
-                ? 'पार्टी संपादित करें / Edit Party'
-                : 'नया पार्टी जोड़ें / Add New Party'}
+                ? t('finance.editParty')
+                : t('finance.addNewParty')}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground text-sm">
               {editingParty
-                ? `पार्टी ${editingParty.id} का विवरण संपादित करें`
-                : 'नया वित्त पार्टी विवरण भरें'}
+                ? `${t('finance.editPartyDetails')} ${editingParty.id}`
+                : t('finance.addNewParty')}
             </DialogDescription>
           </DialogHeader>
 
@@ -649,26 +651,26 @@ export default function FinancePartyMaster() {
             {/* Party Name */}
             <div className="space-y-1.5 sm:col-span-2">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <UserCircle className="size-3" /> पार्टी का नाम / Party Name <span className="text-red-400">*</span>
+                <UserCircle className="size-3" /> {t('finance.partyName')} <span className="text-red-400">*</span>
               </Label>
               <Input
                 value={form.name}
                 onChange={(e) => updateForm('name', e.target.value)}
                 className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
-                placeholder="पार्टी का नाम दर्ज करें"
+                placeholder={t('finance.partyName')}
               />
             </div>
 
             {/* Mobile Number */}
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <Phone className="size-3" /> मोबाइल नंबर / Mobile Number
+                <Phone className="size-3" /> {t('finance.mobileNumber')}
               </Label>
               <Input
                 value={form.mobile}
                 onChange={(e) => updateForm('mobile', e.target.value)}
                 className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
-                placeholder="मोबाइल नंबर दर्ज करें"
+                placeholder={t('finance.mobileNumber')}
                 maxLength={10}
               />
             </div>
@@ -676,33 +678,33 @@ export default function FinancePartyMaster() {
             {/* Reference Person */}
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <Users className="size-3" /> संदर्भ व्यक्ति / Reference Person
+                <Users className="size-3" /> {t('finance.referencePerson')}
               </Label>
               <Input
                 value={form.referencePerson}
                 onChange={(e) => updateForm('referencePerson', e.target.value)}
                 className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
-                placeholder="संदर्भ व्यक्ति का नाम"
+                placeholder={t('finance.referencePerson')}
               />
             </div>
 
             {/* Address */}
             <div className="space-y-1.5 sm:col-span-2">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <MapPin className="size-3" /> पता / Address
+                <MapPin className="size-3" /> {t('finance.address')}
               </Label>
               <Input
                 value={form.address}
                 onChange={(e) => updateForm('address', e.target.value)}
                 className="h-10 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
-                placeholder="पार्टी का पता दर्ज करें"
+                placeholder={t('finance.address')}
               />
             </div>
 
             {/* Starting Date */}
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <CalendarDays className="size-3" /> प्रारंभ तिथि / Starting Date
+                <CalendarDays className="size-3" /> {t('finance.startDate')}
               </Label>
               <Input
                 type="date"
@@ -715,7 +717,7 @@ export default function FinancePartyMaster() {
             {/* Agreed ROI / Vaddi % */}
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <Percent className="size-3" /> सहमत ROI / वड्डी % <span className="text-red-400">*</span>
+                <Percent className="size-3" /> {t('finance.roiPct')} <span className="text-red-400">*</span>
               </Label>
               <div className="relative">
                 <Input
@@ -734,11 +736,11 @@ export default function FinancePartyMaster() {
             {/* Vaddi Type */}
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <CircleDollarSign className="size-3" /> वड्डी प्रकार / Vaddi Type
+                <CircleDollarSign className="size-3" /> {t('finance.vaddiType')}
               </Label>
               <Select value={form.vaddiType} onValueChange={(val) => updateForm('vaddiType', val)}>
                 <SelectTrigger className="w-full h-10 border-amber-200/60">
-                  <SelectValue placeholder="चुनें / Select" />
+                  <SelectValue placeholder={t('common.all')} />
                 </SelectTrigger>
                 <SelectContent>
                   {vaddiTypeOptions.map((vt) => (
@@ -751,7 +753,7 @@ export default function FinancePartyMaster() {
             {/* Active Status Switch */}
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <Hash className="size-3" /> सक्रिय स्थिति / Active Status
+                <Hash className="size-3" /> {t('finance.activeStatus')}
               </Label>
               <div className="flex items-center gap-3 h-10">
                 <Switch
@@ -760,7 +762,7 @@ export default function FinancePartyMaster() {
                   className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-red-400"
                 />
                 <span className={`text-sm font-medium ${form.active ? 'text-emerald-700' : 'text-red-600'}`}>
-                  {form.active ? 'सक्रिय / Active' : 'निष्क्रिय / Inactive'}
+                  {form.active ? t('common.active') : t('common.inactive')}
                 </span>
               </div>
             </div>
@@ -768,13 +770,13 @@ export default function FinancePartyMaster() {
             {/* Remarks */}
             <div className="space-y-1.5 sm:col-span-2">
               <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                <FileText className="size-3" /> टिप्पणी / Remarks
+                <FileText className="size-3" /> {t('common.remarks')}
               </Label>
               <Textarea
                 value={form.remarks}
                 onChange={(e) => updateForm('remarks', e.target.value)}
                 className="min-h-[70px] resize-none border-amber-200/60 focus-visible:ring-[#C4652A]/30"
-                placeholder="अतिरिक्त टिप्पणी..."
+                placeholder={t('common.remarks')}
                 rows={2}
               />
             </div>
@@ -788,7 +790,7 @@ export default function FinancePartyMaster() {
               className="border-amber-200/60 text-[#8B4513] hover:bg-amber-50"
               onClick={() => setDialogOpen(false)}
             >
-              <X className="size-4 mr-1" /> रद्द करें / Cancel
+              <X className="size-4 mr-1" /> {t('common.cancel')}
             </Button>
             <Button
               className="gap-1.5 bg-gradient-to-r from-[#C4652A] to-[#D4A03C] text-white shadow-md shadow-[#C4652A]/20 hover:scale-[1.02] transition-transform border-0"
@@ -796,7 +798,7 @@ export default function FinancePartyMaster() {
               disabled={!form.name.trim() || !form.roiPct}
             >
               <Save className="size-4" />
-              {editingParty ? 'अपडेट करें / Update' : 'सेव करें / Save'}
+              {editingParty ? t('common.edit') : t('common.save')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -810,23 +812,21 @@ export default function FinancePartyMaster() {
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-red-700">
               <AlertTriangle className="size-5" />
-              पार्टी हटाएं / Delete Party
+              {t('finance.deleteParty')}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-muted-foreground">
-              क्या आप <strong className="text-foreground">{deletingParty?.name}</strong> ({deletingParty?.id}) को हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।
-              <br />
-              Are you sure you want to delete <strong className="text-foreground">{deletingParty?.name}</strong>? This action cannot be undone.
+              {t('finance.deletePartyConfirm')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="border-amber-200/60 text-[#8B4513] hover:bg-amber-50">
-              रद्द करें / Cancel
+              {t('common.cancel')}
             </AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600 text-white hover:bg-red-700 border-0"
               onClick={handleDeleteConfirm}
             >
-              <Trash2 className="size-4 mr-1" /> हटाएं / Delete
+              <Trash2 className="size-4 mr-1" /> {t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

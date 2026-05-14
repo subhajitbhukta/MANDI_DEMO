@@ -24,6 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 import { financeParties, financeAmountEntries, financeAmountWithdrawals } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -76,6 +77,7 @@ function computePartyBalances() {
 
 export default function FinanceWithdrawal() {
   const { currentUser } = useAppStore()
+  const t = useTranslation()
 
   // Local copy of withdrawals (mutable for add/delete)
   const [withdrawalList, setWithdrawalList] = useState(() => [...financeAmountWithdrawals])
@@ -242,16 +244,16 @@ export default function FinanceWithdrawal() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              राशि निकासी प्रविष्टि <span className="text-[#8B4513]">/</span> Amount Withdrawal Entry
+              {t('finance.withdrawal')}
             </h1>
             <p className="text-sm text-muted-foreground">
-              मा० महालक्ष्मी — गोदी राशि निकासी प्रबंधन
+              {t('app.companyName')} — {t('finance.godiAmountWithdrawal')}
             </p>
           </div>
         </div>
         <Badge variant="outline" className="w-fit gap-1.5 text-xs border-amber-200 text-amber-800 bg-amber-50/50 px-3 py-1.5">
           <span className="size-2 rounded-full bg-[#C4652A] animate-pulse" />
-          {withdrawalList.length} निकासी / Withdrawals &middot; {formatINR(summaryStats.totalWithdrawnThisMonth)}
+          {withdrawalList.length} {t('finance.withdrawalList')} &middot; {formatINR(summaryStats.totalWithdrawnThisMonth)}
         </Badge>
       </div>
 
@@ -260,11 +262,11 @@ export default function FinanceWithdrawal() {
         <TabsList className="bg-amber-50/60 border border-amber-100/60 p-1">
           <TabsTrigger value="list" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md px-4">
             <FileText className="size-4" />
-            निकासी सूची / Withdrawal List
+            {t('finance.withdrawalList')}
           </TabsTrigger>
           <TabsTrigger value="new" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md px-4">
             <Plus className="size-4" />
-            नई निकासी / New Withdrawal
+            {t('finance.newWithdrawal')}
           </TabsTrigger>
         </TabsList>
 
@@ -277,15 +279,15 @@ export default function FinanceWithdrawal() {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Filter className="size-4 text-[#8B4513]" />
-                <span className="text-sm font-semibold text-[#3D2B1F]">फ़िल्टर / Filters & Search</span>
+                <span className="text-sm font-semibold text-[#3D2B1F]">{t('finance.filters')}</span>
               </div>
               <div className="flex flex-col sm:flex-row items-start sm:items-end gap-3">
                 <div className="w-full sm:w-auto flex-1 space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">खोजें / Search</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.search')}</Label>
                   <div className="relative">
                     <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
-                      placeholder="पार्टी, नोट्स खोजें... / Search party, notes..."
+                      placeholder={t('finance.searchParty')}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="h-9 pl-9 border-amber-200/60 focus-visible:ring-[#C4652A]/30"
@@ -293,13 +295,13 @@ export default function FinanceWithdrawal() {
                   </div>
                 </div>
                 <div className="w-full sm:w-[180px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">पार्टी / Party</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('finance.partyName')}</Label>
                   <Select value={filterParty} onValueChange={setFilterParty}>
                     <SelectTrigger className="h-9 border-amber-200/60">
-                      <SelectValue placeholder="सभी / All" />
+                      <SelectValue placeholder={t('common.all')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी पार्टी / All Parties</SelectItem>
+                      <SelectItem value="all">{t('common.allParties')}</SelectItem>
                       {financeParties.map((p) => (
                         <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
                       ))}
@@ -307,24 +309,24 @@ export default function FinanceWithdrawal() {
                   </Select>
                 </div>
                 <div className="w-full sm:w-[160px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">निपटान प्रकार / Settlement</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('finance.settlementType')}</Label>
                   <Select value={filterSettlementType} onValueChange={setFilterSettlementType}>
                     <SelectTrigger className="h-9 border-amber-200/60">
-                      <SelectValue placeholder="सभी / All" />
+                      <SelectValue placeholder={t('common.all')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी / All</SelectItem>
-                      <SelectItem value="partial">आंशिक / Partial</SelectItem>
-                      <SelectItem value="full">पूर्ण / Full</SelectItem>
+                      <SelectItem value="all">{t('common.all')}</SelectItem>
+                      <SelectItem value="partial">{t('common.partial')}</SelectItem>
+                      <SelectItem value="full">{t('common.full')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="w-full sm:w-[140px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">से / From</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.from')}</Label>
                   <Input type="date" value={filterDateFrom} onChange={(e) => setFilterDateFrom(e.target.value)} className="h-9 border-amber-200/60" />
                 </div>
                 <div className="w-full sm:w-[140px] space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">तक / To</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.to')}</Label>
                   <Input type="date" value={filterDateTo} onChange={(e) => setFilterDateTo(e.target.value)} className="h-9 border-amber-200/60" />
                 </div>
                 <Button
@@ -339,7 +341,7 @@ export default function FinanceWithdrawal() {
                     setSearchQuery('')
                   }}
                 >
-                  <X className="size-3.5" /> साफ़ / Clear
+                  <X className="size-3.5" /> {t('common.clear')}
                 </Button>
               </div>
             </CardContent>
@@ -351,14 +353,14 @@ export default function FinanceWithdrawal() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
-                    <TableHead className="text-white font-semibold text-xs">निकासी तारीख / Date</TableHead>
-                    <TableHead className="text-white font-semibold text-xs">पार्टी नाम / Party</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right">निकासी राशि / Amount (₹)</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-right">शेष राशि / Balance (₹)</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center">भुगतान / Mode</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center">प्रकार / Type</TableHead>
-                    <TableHead className="text-white font-semibold text-xs hidden lg:table-cell">नोट्स / Notes</TableHead>
-                    <TableHead className="text-white font-semibold text-xs text-center w-16">कार्य</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('finance.withdrawalDate')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs">{t('finance.partyName')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right">{t('finance.withdrawalAmount')} (₹)</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-right">{t('finance.remainingBalance')} (₹)</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center">{t('common.paymentMode')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center">{t('finance.vaddiType')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs hidden lg:table-cell">{t('common.notes')}</TableHead>
+                    <TableHead className="text-white font-semibold text-xs text-center w-16">{t('common.actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -367,8 +369,8 @@ export default function FinanceWithdrawal() {
                       <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
                         <div className="flex flex-col items-center gap-2">
                           <ArrowDownCircle className="size-8 text-muted-foreground/30" />
-                          <p className="text-sm">कोई निकासी नहीं मिली / No withdrawals found</p>
-                          <p className="text-xs text-muted-foreground/60">फ़िल्टर बदलें या नई निकासी जोड़ें</p>
+                          <p className="text-sm">{t('finance.noEntriesFound')}</p>
+                          <p className="text-xs text-muted-foreground/60">{t('finance.changeFiltersOrAddEntry')}</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -418,7 +420,7 @@ export default function FinanceWithdrawal() {
                           <TableCell className="text-center">
                             <Badge variant="outline" className={`text-[10px] font-medium px-2 py-0.5 gap-1 ${sStyle.bg} ${sStyle.text} ${sStyle.border}`}>
                               <span className={`size-1.5 rounded-full ${sStyle.dot}`} />
-                              {w.isFullSettlement ? 'पूर्ण / Full' : 'आंशिक / Partial'}
+                              {w.isFullSettlement ? t('common.full') : t('common.partial')}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate hidden lg:table-cell">
@@ -451,7 +453,7 @@ export default function FinanceWithdrawal() {
                   <TrendingDown className="size-5 text-red-700" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">इस माह निकासी / This Month</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{t('finance.thisMonthWithdrawn')}</p>
                   <p className="text-xl font-bold font-mono tabular-nums text-red-800">{formatINR(summaryStats.totalWithdrawnThisMonth)}</p>
                 </div>
               </CardContent>
@@ -462,7 +464,7 @@ export default function FinanceWithdrawal() {
                   <BadgeDollarSign className="size-5 text-amber-700" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">कुल सक्रिय शेष / Active Balances</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{t('finance.activeBalances')}</p>
                   <p className="text-xl font-bold font-mono tabular-nums text-amber-800">{formatINR(summaryStats.totalActiveBalances)}</p>
                 </div>
               </CardContent>
@@ -473,7 +475,7 @@ export default function FinanceWithdrawal() {
                   <Clock className="size-5 text-sky-700" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-muted-foreground">लंबित निपटान / Pending Settlements</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{t('finance.pendingSettlements')}</p>
                   <p className="text-xl font-bold font-mono tabular-nums text-sky-800">{summaryStats.pendingSettlements}</p>
                 </div>
               </CardContent>
@@ -493,7 +495,7 @@ export default function FinanceWithdrawal() {
                 <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-amber-50/40 to-orange-50/20 rounded-t-xl">
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-[#C4652A]" />
-                    <CardTitle className="text-base text-[#3D2B1F]">निकासी विवरण / Withdrawal Details</CardTitle>
+                    <CardTitle className="text-base text-[#3D2B1F]">{t('finance.withdrawalDetails')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-5">
@@ -501,7 +503,7 @@ export default function FinanceWithdrawal() {
                     {/* Withdrawal Date */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <CalendarDays className="size-3" /> निकासी तारीख / Withdrawal Date <span className="text-red-400">*</span>
+                        <CalendarDays className="size-3" /> {t('finance.withdrawalDate')} <span className="text-red-400">*</span>
                       </Label>
                       <Input
                         type="date"
@@ -514,11 +516,11 @@ export default function FinanceWithdrawal() {
                     {/* Party Name */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <User className="size-3" /> पार्टी नाम / Party Name <span className="text-red-400">*</span>
+                        <User className="size-3" /> {t('finance.partyName')} <span className="text-red-400">*</span>
                       </Label>
                       <Select value={formPartyId} onValueChange={setFormPartyId}>
                         <SelectTrigger className="w-full h-10 border-amber-200/60">
-                          <SelectValue placeholder="पार्टी चुनें / Select Party" />
+                          <SelectValue placeholder={t('common.selectParty')} />
                         </SelectTrigger>
                         <SelectContent>
                           {activeParties.map((p) => (
@@ -541,15 +543,15 @@ export default function FinanceWithdrawal() {
                             <Wallet className="size-4 text-white" />
                           </div>
                           <div>
-                            <p className="text-[11px] font-medium text-muted-foreground">वर्तमान शेष / Current Balance</p>
+                            <p className="text-[11px] font-medium text-muted-foreground">{t('finance.currentBalance')}</p>
                             <p className="text-xl font-bold font-mono tabular-nums text-[#3D2B1F]">
                               {formatINR(currentBalance)}
                             </p>
                           </div>
                           <Separator orientation="vertical" className="mx-2 h-8 bg-amber-200/40" />
                           <div className="text-[11px] text-muted-foreground space-y-0.5">
-                            <p>जमा / Given: <span className="font-semibold text-emerald-700">{formatINR(selectedPartyBalance.totalGiven)}</span></p>
-                            <p>निकासी / Withdrawn: <span className="font-semibold text-red-700">{formatINR(selectedPartyBalance.totalWithdrawn)}</span></p>
+                            <p>{t('finance.amountGiven')}: <span className="font-semibold text-emerald-700">{formatINR(selectedPartyBalance.totalGiven)}</span></p>
+                            <p>{t('finance.withdrawn')}: <span className="font-semibold text-red-700">{formatINR(selectedPartyBalance.totalWithdrawn)}</span></p>
                           </div>
                         </div>
                       </div>
@@ -558,7 +560,7 @@ export default function FinanceWithdrawal() {
                     {/* Withdrawal Amount */}
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <IndianRupee className="size-3" /> निकासी राशि / Withdrawal Amount <span className="text-red-400">*</span>
+                        <IndianRupee className="size-3" /> {t('finance.withdrawalAmount')} <span className="text-red-400">*</span>
                       </Label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-[#C4652A]">₹</span>
@@ -584,7 +586,7 @@ export default function FinanceWithdrawal() {
                         <div className="flex items-center gap-1.5 mt-1.5">
                           <AlertTriangle className="size-3.5 text-red-500 shrink-0" />
                           <span className="text-xs font-semibold text-red-600">
-                            राशि शेष से अधिक है! / Amount exceeds balance!
+                            {t('finance.amountExceedsBalance')}
                           </span>
                         </div>
                       )}
@@ -592,25 +594,25 @@ export default function FinanceWithdrawal() {
 
                     {/* Payment Mode */}
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium text-muted-foreground">भुगतान मोड / Payment Mode <span className="text-red-400">*</span></Label>
+                      <Label className="text-xs font-medium text-muted-foreground">{t('common.paymentMode')} <span className="text-red-400">*</span></Label>
                       <Select value={formPaymentMode} onValueChange={setFormPaymentMode}>
                         <SelectTrigger className="w-full h-10 border-amber-200/60">
-                          <SelectValue placeholder="चुनें / Select Mode" />
+                          <SelectValue placeholder={t('finance.selectMode')} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="Cash">
                             <span className="flex items-center gap-2">
-                              <Banknote className="size-4 text-emerald-600" /> कैश / Cash
+                              <Banknote className="size-4 text-emerald-600" /> {t('common.cash')}
                             </span>
                           </SelectItem>
                           <SelectItem value="Bank">
                             <span className="flex items-center gap-2">
-                              <Landmark className="size-4 text-sky-600" /> बैंक / Bank
+                              <Landmark className="size-4 text-sky-600" /> {t('common.bank')}
                             </span>
                           </SelectItem>
                           <SelectItem value="UPI">
                             <span className="flex items-center gap-2">
-                              <Smartphone className="size-4 text-violet-600" /> यूपीआई / UPI
+                              <Smartphone className="size-4 text-violet-600" /> {t('common.upi')}
                             </span>
                           </SelectItem>
                         </SelectContent>
@@ -619,7 +621,7 @@ export default function FinanceWithdrawal() {
 
                     {/* Settlement Type Toggle */}
                     <div className="sm:col-span-2 space-y-1.5">
-                      <Label className="text-xs font-medium text-muted-foreground">निपटान प्रकार / Settlement Type</Label>
+                      <Label className="text-xs font-medium text-muted-foreground">{t('finance.settlementType')}</Label>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -631,7 +633,7 @@ export default function FinanceWithdrawal() {
                           }`}
                         >
                           <CircleDot className="size-4" />
-                          आंशिक / Partial
+                          {t('common.partial')}
                         </button>
                         <button
                           type="button"
@@ -643,7 +645,7 @@ export default function FinanceWithdrawal() {
                           }`}
                         >
                           <CheckCircle2 className="size-4" />
-                          पूर्ण निपटान / Full Settlement
+                          {t('finance.settlementFull')}
                         </button>
                       </div>
                     </div>
@@ -653,9 +655,9 @@ export default function FinanceWithdrawal() {
                       <div className="sm:col-span-2">
                         <Alert className="border-emerald-200 bg-emerald-50/50 text-emerald-800">
                           <CheckCircle2 className="size-4 text-emerald-600" />
-                          <AlertTitle className="text-sm font-semibold">पूर्ण निपटान / Full Settlement</AlertTitle>
+                          <AlertTitle className="text-sm font-semibold">{t('finance.settlementFull')}</AlertTitle>
                           <AlertDescription className="text-xs">
-                            शेष राशि {formatINR(currentBalance)} स्वतः भर जाएगी। निकासी के बाद पार्टी का खाता शून्य हो जाएगा। / Balance of {formatINR(currentBalance)} will be auto-filled. Account will be zero after withdrawal.
+                            {t('finance.fullSettlementInfo')}
                           </AlertDescription>
                         </Alert>
                       </div>
@@ -683,7 +685,7 @@ export default function FinanceWithdrawal() {
                             }`} />
                           </div>
                           <div>
-                            <p className="text-[11px] font-medium text-muted-foreground">शेष राशि (निकासी के बाद) / Remaining Balance</p>
+                            <p className="text-[11px] font-medium text-muted-foreground">{t('finance.remainingBalanceAfter')}</p>
                             <p className={`text-xl font-bold font-mono tabular-nums ${
                               remainingBalance < 0
                                 ? 'text-red-700'
@@ -696,7 +698,7 @@ export default function FinanceWithdrawal() {
                           </div>
                           {remainingBalance === 0 && formSettlementType === 'partial' && (
                             <Badge className="ml-auto bg-emerald-100 text-emerald-700 border-emerald-200 text-[10px]">
-                              <CheckCircle2 className="size-3 mr-1" /> पूर्ण निपटान / Full
+                              <CheckCircle2 className="size-3 mr-1" /> {t('finance.settlementFull')}
                             </Badge>
                           )}
                         </div>
@@ -705,12 +707,12 @@ export default function FinanceWithdrawal() {
 
                     {/* Notes / Reason */}
                     <div className="sm:col-span-2 space-y-1.5">
-                      <Label className="text-xs font-medium text-muted-foreground">नोट्स / कारण / Notes / Reason</Label>
+                      <Label className="text-xs font-medium text-muted-foreground">{t('common.notes')}</Label>
                       <Textarea
                         value={formNotes}
                         onChange={(e) => setFormNotes(e.target.value)}
                         className="border-amber-200/60 focus-visible:ring-[#C4652A]/30 min-h-[80px]"
-                        placeholder="निकासी का कारण / Reason for withdrawal..."
+                        placeholder={t('common.notes')}
                       />
                     </div>
                   </div>
@@ -728,14 +730,14 @@ export default function FinanceWithdrawal() {
                         (formSettlementType === 'full' && currentBalance <= 0)
                       }
                     >
-                      <Save className="size-4" /> सेव करें / Save
+                      <Save className="size-4" /> {t('common.save')}
                     </Button>
                     <Button
                       variant="outline"
                       className="border-amber-200/60 text-[#8B4513] hover:bg-amber-50 h-10"
                       onClick={resetForm}
                     >
-                      <X className="size-4 mr-1" /> रद्द करें / Cancel
+                      <X className="size-4 mr-1" /> {t('common.cancel')}
                     </Button>
                   </div>
 
@@ -744,8 +746,8 @@ export default function FinanceWithdrawal() {
                     <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-emerald-800 animate-in fade-in slide-in-from-bottom-2">
                       <CheckCircle2 className="size-5 text-emerald-600" />
                       <div>
-                        <p className="text-sm font-semibold">सफलतापूर्वक सहेजा गया! / Saved Successfully!</p>
-                        <p className="text-xs text-emerald-700">निकासी प्रविष्टि जोड़ दी गई है। / Withdrawal entry has been added.</p>
+                        <p className="text-sm font-semibold">{t('finance.savedSuccessfully')}</p>
+                        <p className="text-xs text-emerald-700">{t('finance.withdrawalEntryAdded')}</p>
                       </div>
                     </div>
                   )}
@@ -762,7 +764,7 @@ export default function FinanceWithdrawal() {
                     <CardHeader className="pb-3 border-b border-amber-100/40 bg-gradient-to-r from-amber-50/40 to-orange-50/20 rounded-t-xl">
                       <div className="flex items-center gap-2">
                         <div className="size-2 rounded-full bg-[#D4A03C]" />
-                        <CardTitle className="text-sm text-[#3D2B1F]">पार्टी जानकारी / Party Info</CardTitle>
+                        <CardTitle className="text-sm text-[#3D2B1F]">{t('finance.partyInfo')}</CardTitle>
                       </div>
                     </CardHeader>
                     <CardContent className="pt-4 space-y-3">
@@ -787,37 +789,37 @@ export default function FinanceWithdrawal() {
                                 <p className="text-sm font-bold text-[#C4652A]">{party.roiPct}%</p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">वड्डी प्रकार</p>
+                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{t('finance.vaddiType')}</p>
                                 <p className="text-sm font-bold text-[#3D2B1F]">{party.vaddiType}</p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">संदर्भ / Ref</p>
+                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{t('finance.refLabel')}</p>
                                 <p className="text-xs font-medium text-foreground">{party.referencePerson}</p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">प्रारंभ / Start</p>
+                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{t('finance.startLabel')}</p>
                                 <p className="text-xs font-medium text-foreground">{fmtDate(party.startDate)}</p>
                               </div>
                             </div>
                             <Separator className="bg-amber-100/60" />
                             <div className="space-y-2">
                               <div className="flex items-center justify-between">
-                                <span className="text-xs text-muted-foreground">कुल जमा / Total Given</span>
+                                <span className="text-xs text-muted-foreground">{t('finance.totalGivenLabel')}</span>
                                 <span className="text-sm font-bold font-mono tabular-nums text-emerald-700">{formatINR(selectedPartyBalance.totalGiven)}</span>
                               </div>
                               <div className="flex items-center justify-between">
-                                <span className="text-xs text-muted-foreground">कुल निकासी / Total Withdrawn</span>
+                                <span className="text-xs text-muted-foreground">{t('finance.totalWithdrawnLabel')}</span>
                                 <span className="text-sm font-bold font-mono tabular-nums text-red-700">{formatINR(selectedPartyBalance.totalWithdrawn)}</span>
                               </div>
                               <Separator className="bg-amber-100/60" />
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold text-[#3D2B1F]">वर्तमान शेष / Current Balance</span>
+                                <span className="text-xs font-semibold text-[#3D2B1F]">{t('finance.currentBalanceLabel')}</span>
                                 <span className="text-lg font-bold font-mono tabular-nums text-[#C4652A]">{formatINR(currentBalance)}</span>
                               </div>
                             </div>
                             {party.remarks && (
                               <div className="rounded-lg bg-amber-50/60 border border-amber-100/50 p-2.5">
-                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1">टिप्पणी / Remarks</p>
+                                <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1">{t('finance.remarksLabel')}</p>
                                 <p className="text-xs text-foreground">{party.remarks}</p>
                               </div>
                             )}
@@ -831,7 +833,7 @@ export default function FinanceWithdrawal() {
                   {formSettlementType === 'partial' && currentBalance > 0 && (
                     <Card className="rounded-xl border border-amber-100/50 shadow-sm">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-xs text-[#8B4513]">त्वरित राशि / Quick Amounts</CardTitle>
+                        <CardTitle className="text-xs text-[#8B4513]">{t('finance.quickAmounts')}</CardTitle>
                       </CardHeader>
                       <CardContent className="pt-0">
                         <div className="flex flex-wrap gap-2">
@@ -860,9 +862,9 @@ export default function FinanceWithdrawal() {
                     <div className="flex size-16 items-center justify-center rounded-full bg-amber-50/60 mb-3">
                       <Eye className="size-7 text-amber-400/60" />
                     </div>
-                    <p className="text-sm font-semibold text-muted-foreground">पार्टी चुनें / Select a Party</p>
+                    <p className="text-sm font-semibold text-muted-foreground">{t('finance.selectAParty')}</p>
                     <p className="text-xs text-muted-foreground/60 mt-1">
-                      पार्टी चुनने पर शेष राशि और विवरण दिखेगा
+                      {t('finance.selectPartyForBalance')}
                     </p>
                   </CardContent>
                 </Card>
@@ -873,7 +875,7 @@ export default function FinanceWithdrawal() {
                 <CardHeader className="pb-2 border-b border-amber-100/40">
                   <div className="flex items-center gap-2">
                     <div className="size-2 rounded-full bg-[#8B4513]" />
-                    <CardTitle className="text-xs text-[#3D2B1F]">सभी सक्रिय शेष / All Active Balances</CardTitle>
+                    <CardTitle className="text-xs text-[#3D2B1F]">{t('finance.allActiveBalances')}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-3 p-3">

@@ -27,6 +27,7 @@ import {
   financeAmountWithdrawals, financeMonthlyTrend, financeVaddiTrend,
 } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Constants ──────────────────────────────────────────────
 const formatINR = (n) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 })
@@ -39,8 +40,7 @@ const formatDate = (d) => {
 const REPORT_TYPES = [
   {
     id: 'party-wise',
-    label: 'पार्टीवार रिपोर्ट',
-    labelEn: 'Party-wise Report',
+    labelKey: 'finance.partyWiseReport',
     icon: Users,
     gradient: 'from-amber-100 to-amber-50',
     iconBg: 'bg-gradient-to-br from-[#C4652A] to-[#D4A03C]',
@@ -49,8 +49,7 @@ const REPORT_TYPES = [
   },
   {
     id: 'pending-vaddi',
-    label: 'बकाया वड्डी रिपोर्ट',
-    labelEn: 'Pending Vaddi Report',
+    labelKey: 'finance.pendingVaddiReport',
     icon: TrendingUp,
     gradient: 'from-orange-100 to-orange-50',
     iconBg: 'bg-gradient-to-br from-[#8B4513] to-[#C4652A]',
@@ -59,8 +58,7 @@ const REPORT_TYPES = [
   },
   {
     id: 'monthly-vaddi',
-    label: 'मासिक वड्डी रिपोर्ट',
-    labelEn: 'Monthly Vaddi Report',
+    labelKey: 'finance.monthlyVaddiReport',
     icon: Calendar,
     gradient: 'from-emerald-100 to-emerald-50',
     iconBg: 'bg-gradient-to-br from-[#6B8E23] to-[#8B4513]',
@@ -69,8 +67,7 @@ const REPORT_TYPES = [
   },
   {
     id: 'withdrawal',
-    label: 'निकासी रिपोर्ट',
-    labelEn: 'Withdrawal Report',
+    labelKey: 'finance.withdrawalReport',
     icon: ArrowDownRight,
     gradient: 'from-yellow-100 to-yellow-50',
     iconBg: 'bg-gradient-to-br from-[#D4A03C] to-[#CD853F]',
@@ -79,8 +76,7 @@ const REPORT_TYPES = [
   },
   {
     id: 'active-balance',
-    label: 'सक्रिय शेष रिपोर्ट',
-    labelEn: 'Active Balance Report',
+    labelKey: 'finance.activeBalanceReport',
     icon: Wallet,
     gradient: 'from-lime-100 to-lime-50',
     iconBg: 'bg-gradient-to-br from-[#6B8E23] to-[#CD853F]',
@@ -89,8 +85,7 @@ const REPORT_TYPES = [
   },
   {
     id: 'closed-party',
-    label: 'बंद पार्टी रिपोर्ट',
-    labelEn: 'Closed Party Report',
+    labelKey: 'finance.closedPartyReport',
     icon: UserX,
     gradient: 'from-stone-100 to-stone-50',
     iconBg: 'bg-gradient-to-br from-[#8B4513] to-[#3D2B1F]',
@@ -219,7 +214,7 @@ function computeWithdrawalData() {
     partyName: w.partyName,
     partyId: w.partyId,
     amount: w.vaddiAmount,
-    type: 'वड्डी निकासी / Vaddi',
+    typeKey: 'finance.vaddiWithdrawal',
     paymentMode: w.paymentMode,
     remainingBalance: '—',
   }))
@@ -229,7 +224,7 @@ function computeWithdrawalData() {
     partyName: w.partyName,
     partyId: w.partyId,
     amount: w.withdrawalAmount,
-    type: w.isFullSettlement ? 'पूर्ण निकासी / Full Settlement' : 'आंशिक निकासी / Partial',
+    typeKey: w.isFullSettlement ? 'finance.fullWithdrawal' : 'finance.partialWithdrawalLabel',
     paymentMode: w.paymentMode,
     remainingBalance: w.remainingBalance,
   }))
@@ -250,7 +245,7 @@ function computeActiveBalanceData() {
       monthlyVaddi: Math.round((p.balance * p.roiPct) / 100),
       startDate: p.startDate,
       vaddiType: p.vaddiType,
-      status: p.pendingVaddi > 0 ? 'वड्डी बकाया / Vaddi Due' : 'चालू / Running',
+      statusKey: p.pendingVaddi > 0 ? 'finance.vaddiDue' : 'finance.running',
     }))
 }
 
@@ -312,6 +307,7 @@ function GradientTableHead({ children, className = '' }) {
 // ══════════════════════════════════════════════════════════
 export default function FinanceReports() {
   const { searchQuery, setSearchQuery } = useAppStore()
+  const t = useTranslation()
 
   const [selectedReport, setSelectedReport] = useState('party-wise')
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -396,7 +392,7 @@ export default function FinanceReports() {
     printWindow.document.write(`
       <html>
         <head>
-          <title>${reportTitle?.labelEn || 'Finance Report'} — M/s Mahalakshmi</title>
+          <title>${t(activeReport?.labelKey || 'finance.reports')} — M/s Mahalakshmi</title>
           <style>
             body { font-family: Arial, sans-serif; padding: 20px; color: #3D2B1F; }
             h1 { font-size: 20px; margin-bottom: 5px; }
@@ -409,8 +405,8 @@ export default function FinanceReports() {
           </style>
         </head>
         <body>
-          <h1>महालक्ष्मी — ${reportTitle?.label || ''}</h1>
-          <h2>${reportTitle?.labelEn || ''} | Generated: ${new Date().toLocaleDateString('en-IN')}</h2>
+          <h1>${t('app.title')} — ${t(activeReport?.labelKey || 'finance.reports')}</h1>
+          <h2>${t(activeReport?.labelKey || 'finance.reports')} | Generated: ${new Date().toLocaleDateString('en-IN')}</h2>
           ${printableContent.innerHTML}
         </body>
       </html>
@@ -478,10 +474,10 @@ export default function FinanceReports() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
-            वित्त रिपोर्ट / Finance Reports
+            {t('finance.reports')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            महालक्ष्मी गोडी व्यवसाथा — Godi Finance Report System
+            {t('app.companyName')} — {t('finance.financeReportSystem')}
           </p>
         </div>
         <Badge
@@ -489,7 +485,7 @@ export default function FinanceReports() {
           className="w-fit gap-2 border-amber-200/60 bg-gradient-to-r from-amber-50 to-white px-3 py-1.5 text-xs font-medium text-amber-800 shadow-sm"
         >
           <BookOpen className="size-3.5" />
-          {activeReport?.labelEn}
+          {t(activeReport?.labelKey)}
         </Badge>
       </div>
 
@@ -515,10 +511,10 @@ export default function FinanceReports() {
               </div>
               <div>
                 <p className={`text-[11px] font-semibold leading-tight ${isActive ? 'text-amber-900' : 'text-foreground/70'}`}>
-                  {rt.label}
+                  {t(rt.labelKey)}
                 </p>
                 <p className={`text-[10px] leading-tight ${isActive ? 'text-amber-700' : 'text-muted-foreground'}`}>
-                  {rt.labelEn}
+                  {rt.labelKey.split('.').pop()}
                 </p>
               </div>
               {isActive && (
@@ -541,7 +537,7 @@ export default function FinanceReports() {
               <div className="flex items-center gap-2">
                 <Filter className="size-4 text-[#8B4513]" />
                 <span className="text-sm font-semibold text-foreground/80">
-                  फिल्टर / Filters
+                  {t('finance.filters')}
                 </span>
                 {(dateFrom || dateTo || partyFilter !== 'all' || localSearch) && (
                   <Badge variant="secondary" className="border-amber-200/40 bg-amber-50 text-amber-800 text-[10px] px-1.5">
@@ -562,7 +558,7 @@ export default function FinanceReports() {
                 {/* Date From */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">
-                    से / From Date
+                    {t('finance.fromDate')}
                   </Label>
                   <Input
                     type="date"
@@ -574,7 +570,7 @@ export default function FinanceReports() {
                 {/* Date To */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">
-                    तक / To Date
+                    {t('finance.toDate')}
                   </Label>
                   <Input
                     type="date"
@@ -586,14 +582,14 @@ export default function FinanceReports() {
                 {/* Party Filter */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">
-                    पार्टी / Party
+                    {t('finance.partyName')}
                   </Label>
                   <Select value={partyFilter} onValueChange={setPartyFilter}>
                     <SelectTrigger className="h-9 w-full text-sm">
-                      <SelectValue placeholder="सभी / All Parties" />
+                      <SelectValue placeholder={t('common.allParties')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी / All Parties</SelectItem>
+                      <SelectItem value="all">{t('common.allParties')}</SelectItem>
                       {financeParties.map((p) => (
                         <SelectItem key={p.id} value={p.id}>
                           {p.name}
@@ -605,12 +601,12 @@ export default function FinanceReports() {
                 {/* Search */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">
-                    खोजें / Search
+                    {t('common.search')}
                   </Label>
                   <div className="relative">
                     <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
-                      placeholder="पार्टी का नाम..."
+                      placeholder={t('finance.searchParty')}
                       value={localSearch}
                       onChange={(e) => setLocalSearch(e.target.value)}
                       className="h-9 pl-8 text-sm"
@@ -624,7 +620,7 @@ export default function FinanceReports() {
                     className="flex-1 bg-gradient-to-r from-[#C4652A] to-[#8B4513] text-white shadow-sm hover:from-[#B5581F] hover:to-[#7A3B10]"
                     onClick={() => setFiltersOpen(false)}
                   >
-                    लागू / Apply
+                    {t('common.apply')}
                   </Button>
                   <Button
                     variant="outline"
@@ -633,7 +629,7 @@ export default function FinanceReports() {
                     onClick={clearFilters}
                   >
                     <X className="size-3.5" />
-                    साफ / Clear
+                    {t('common.clear')}
                   </Button>
                 </div>
               </div>
@@ -653,7 +649,7 @@ export default function FinanceReports() {
           onClick={handlePrint}
         >
           <Printer className="size-3.5" />
-          प्रिंट / Print
+          {t('common.print')}
         </Button>
         <Button
           variant="outline"
@@ -662,7 +658,7 @@ export default function FinanceReports() {
           onClick={handleExportPDF}
         >
           <Download className="size-3.5" />
-          PDF निर्यात / PDF Export
+          {t('common.pdfExport')}
         </Button>
         <Button
           variant="outline"
@@ -671,13 +667,13 @@ export default function FinanceReports() {
           onClick={handleExportExcel}
         >
           <FileSpreadsheet className="size-3.5" />
-          Excel निर्यात / Excel Export
+          {t('common.excelExport')}
         </Button>
 
         <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
           <CircleDollarSign className="size-3.5 text-[#D4A03C]" />
           <span>
-            {filteredData.length} रिकॉर्ड / records
+            {filteredData.length} {t('common.records')}
           </span>
         </div>
       </div>
@@ -692,7 +688,7 @@ export default function FinanceReports() {
               className="size-3 rounded-full"
               style={{ backgroundColor: selectedReport === 'party-wise' ? '#C4652A' : selectedReport === 'pending-vaddi' ? '#8B4513' : selectedReport === 'monthly-vaddi' ? '#6B8E23' : selectedReport === 'withdrawal' ? '#D4A03C' : selectedReport === 'active-balance' ? '#6B8E23' : '#3D2B1F' }}
             />
-            {activeReport?.label} / {activeReport?.labelEn}
+            {t(activeReport?.labelKey)}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -701,19 +697,19 @@ export default function FinanceReports() {
             {selectedReport === 'party-wise' && (
               <Table>
                 <GradientTableHeader>
-                  <GradientTableHead>पार्टी / Party</GradientTableHead>
-                  <GradientTableHead className="text-right">कुल दिया / Total Given</GradientTableHead>
-                  <GradientTableHead className="text-right">कुल निकाला / Total Withdrawn</GradientTableHead>
-                  <GradientTableHead className="text-right">शेष / Balance</GradientTableHead>
-                  <GradientTableHead className="text-right">वड्डी कमाई / Vaddi Earned</GradientTableHead>
-                  <GradientTableHead className="text-right">वड्डी चुकाई / Vaddi Paid</GradientTableHead>
-                  <GradientTableHead className="text-right">बकाया वड्डी / Pending Vaddi</GradientTableHead>
+                  <GradientTableHead>{t('finance.partyName')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.totalGiven')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.totalWithdrawn')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.balance')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.vaddiEarned')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.vaddiPaid')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.pendingVaddi')}</GradientTableHead>
                 </GradientTableHeader>
                 <TableBody>
                   {filteredData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
-                        कोई डेटा नहीं / No data found
+                        {t('common.noData')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -759,7 +755,7 @@ export default function FinanceReports() {
                 {filteredData.length > 0 && (
                   <TableFooter>
                     <SummaryRow columns={[
-                      { value: 'कुल योग / Grand Total' },
+                      { value: t('common.grandTotal') },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.totalGiven, 0)), className: 'text-right tabular-nums' },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.totalWithdrawn, 0)), className: 'text-right tabular-nums text-red-600/80' },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.balance, 0)), className: 'text-right tabular-nums text-[#8B4513]' },
@@ -776,18 +772,18 @@ export default function FinanceReports() {
             {selectedReport === 'pending-vaddi' && (
               <Table>
                 <GradientTableHeader>
-                  <GradientTableHead>पार्टी / Party</GradientTableHead>
-                  <GradientTableHead className="text-right">शेष / Balance</GradientTableHead>
-                  <GradientTableHead className="text-right">वड्डी % / Vaddi %</GradientTableHead>
-                  <GradientTableHead className="text-right">मासिक वड्डी / Monthly Vaddi</GradientTableHead>
-                  <GradientTableHead className="text-right">महीने बकाया / Months Pending</GradientTableHead>
-                  <GradientTableHead className="text-right">कुल बकाया / Total Pending</GradientTableHead>
+                  <GradientTableHead>{t('finance.partyName')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.balance')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.roiPct')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.monthlyVaddi')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.monthsPending')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.totalPending')}</GradientTableHead>
                 </GradientTableHeader>
                 <TableBody>
                   {filteredData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                        कोई बकाया वड्डी नहीं / No pending vaddi
+                        {t('finance.noPendingVaddi')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -814,7 +810,7 @@ export default function FinanceReports() {
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           <Badge variant="secondary" className="border-amber-200/40 bg-amber-50 text-amber-800 text-[11px]">
-                            {row.monthsPending} महीने
+                            {row.monthsPending} {t('finance.months')}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right font-bold tabular-nums text-red-600">
@@ -827,7 +823,7 @@ export default function FinanceReports() {
                 {filteredData.length > 0 && (
                   <TableFooter>
                     <SummaryRow columns={[
-                      { value: 'कुल योग / Grand Total' },
+                      { value: t('common.grandTotal') },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.balance, 0)), className: 'text-right tabular-nums text-[#8B4513]' },
                       { value: '—', className: 'text-right' },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.monthlyVaddi, 0)), className: 'text-right tabular-nums' },
@@ -843,18 +839,18 @@ export default function FinanceReports() {
             {selectedReport === 'monthly-vaddi' && (
               <Table>
                 <GradientTableHeader>
-                  <GradientTableHead>महीना / Month</GradientTableHead>
-                  <GradientTableHead className="text-right">आरंभिक / Opening</GradientTableHead>
-                  <GradientTableHead className="text-right">नई राशि / New Amounts</GradientTableHead>
-                  <GradientTableHead className="text-right">वड्डी जमा / Vaddi Accrued</GradientTableHead>
-                  <GradientTableHead className="text-right">वड्डी चुकाई / Vaddi Paid</GradientTableHead>
-                  <GradientTableHead className="text-right">अंतिम / Closing</GradientTableHead>
+                  <GradientTableHead>{t('common.date')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.opening')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.newAmounts')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.vaddiAccrued')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.totalVaddiPaid')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.closing')}</GradientTableHead>
                 </GradientTableHeader>
                 <TableBody>
                   {filteredData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                        कोई डेटा नहीं / No data found
+                        {t('common.noData')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -890,7 +886,7 @@ export default function FinanceReports() {
                 {filteredData.length > 0 && (
                   <TableFooter>
                     <SummaryRow columns={[
-                      { value: 'कुल योग / Grand Total' },
+                      { value: t('common.grandTotal') },
                       { value: formatINR(filteredData[0]?.opening || 0), className: 'text-right tabular-nums' },
                       { value: formatINR(filteredData.reduce((s, r) => s + (r.newAmounts > 0 ? r.newAmounts : 0), 0)), className: 'text-right tabular-nums' },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.vaddiAccrued, 0)), className: 'text-right tabular-nums' },
@@ -906,18 +902,18 @@ export default function FinanceReports() {
             {selectedReport === 'withdrawal' && (
               <Table>
                 <GradientTableHeader>
-                  <GradientTableHead>तारीख / Date</GradientTableHead>
-                  <GradientTableHead>पार्टी / Party</GradientTableHead>
-                  <GradientTableHead className="text-right">राशि / Amount</GradientTableHead>
-                  <GradientTableHead>प्रकार / Type</GradientTableHead>
-                  <GradientTableHead>भुगतान / Payment Mode</GradientTableHead>
-                  <GradientTableHead className="text-right">शेष शेष / Remaining Balance</GradientTableHead>
+                  <GradientTableHead>{t('common.date')}</GradientTableHead>
+                  <GradientTableHead>{t('finance.partyName')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('common.amount')}</GradientTableHead>
+                  <GradientTableHead>{t('finance.type')}</GradientTableHead>
+                  <GradientTableHead>{t('common.paymentMode')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.remainingBalance')}</GradientTableHead>
                 </GradientTableHeader>
                 <TableBody>
                   {filteredData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                        कोई निकासी नहीं / No withdrawals found
+                        {t('finance.noWithdrawalsFound')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -941,14 +937,14 @@ export default function FinanceReports() {
                           <Badge
                             variant="secondary"
                             className={`text-[10px] ${
-                              row.type.includes('Full')
+                              row.typeKey === 'finance.fullWithdrawal'
                                 ? 'border-red-200/40 bg-red-50 text-red-800'
-                                : row.type.includes('Vaddi')
+                                : row.typeKey === 'finance.vaddiWithdrawal'
                                 ? 'border-amber-200/40 bg-amber-50 text-amber-800'
                                 : 'border-orange-200/40 bg-orange-50 text-orange-800'
                             }`}
                           >
-                            {row.type}
+                            {t(row.typeKey)}
                           </Badge>
                         </TableCell>
                         <TableCell>
@@ -968,7 +964,7 @@ export default function FinanceReports() {
                 {filteredData.length > 0 && (
                   <TableFooter>
                     <SummaryRow columns={[
-                      { value: 'कुल योग / Grand Total' },
+                      { value: t('common.grandTotal') },
                       { value: '' },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.amount, 0)), className: 'text-right tabular-nums text-red-600/80' },
                       { value: '' },
@@ -984,18 +980,18 @@ export default function FinanceReports() {
             {selectedReport === 'active-balance' && (
               <Table>
                 <GradientTableHeader>
-                  <GradientTableHead>पार्टी / Party</GradientTableHead>
-                  <GradientTableHead className="text-right">शेष / Balance</GradientTableHead>
-                  <GradientTableHead className="text-right">वड्डी % / Vaddi %</GradientTableHead>
-                  <GradientTableHead className="text-right">मासिक वड्डी / Monthly Vaddi</GradientTableHead>
-                  <GradientTableHead>आरंभ तारीख / Start Date</GradientTableHead>
-                  <GradientTableHead>स्थिति / Status</GradientTableHead>
+                    <GradientTableHead>{t('finance.partyLabel')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.balanceLabel')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.vaddiPct')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.monthlyVaddi')}</GradientTableHead>
+                  <GradientTableHead>{t('finance.startDate')}</GradientTableHead>
+                  <GradientTableHead>{t('common.status')}</GradientTableHead>
                 </GradientTableHeader>
                 <TableBody>
                   {filteredData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                        कोई सक्रिय शेष नहीं / No active balances
+                        {t('finance.noActiveBalances')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -1045,12 +1041,12 @@ export default function FinanceReports() {
                 {filteredData.length > 0 && (
                   <TableFooter>
                     <SummaryRow columns={[
-                      { value: 'कुल योग / Grand Total' },
+                      { value: t('common.grandTotal') },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.balance, 0)), className: 'text-right tabular-nums text-[#8B4513]' },
                       { value: '—', className: 'text-right' },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.monthlyVaddi, 0)), className: 'text-right tabular-nums' },
                       { value: '' },
-                      { value: `${filteredData.length} पार्टी / parties`, className: 'text-[#8B4513]' },
+                      { value: `${filteredData.length} ${t('finance.parties')}`, className: 'text-[#8B4513]' },
                     ]} />
                   </TableFooter>
                 )}
@@ -1061,17 +1057,17 @@ export default function FinanceReports() {
             {selectedReport === 'closed-party' && (
               <Table>
                 <GradientTableHeader>
-                  <GradientTableHead>पार्टी / Party</GradientTableHead>
-                  <GradientTableHead className="text-right">मूल राशि / Original Amount</GradientTableHead>
-                  <GradientTableHead className="text-right">अंतिम निपटान / Final Settlement</GradientTableHead>
-                  <GradientTableHead className="text-right">कुल वड्डी / Total Vaddi</GradientTableHead>
-                  <GradientTableHead>बंद तारीख / Close Date</GradientTableHead>
+                  <GradientTableHead>{t('finance.partyLabel')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.originalAmount')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.finalSettlement')}</GradientTableHead>
+                  <GradientTableHead className="text-right">{t('finance.totalVaddi')}</GradientTableHead>
+                  <GradientTableHead>{t('finance.closeDate')}</GradientTableHead>
                 </GradientTableHeader>
                 <TableBody>
                   {filteredData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                        कोई बंद पार्टी नहीं / No closed parties
+                        {t('finance.noClosedParties')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -1084,7 +1080,7 @@ export default function FinanceReports() {
                             </span>
                             <div>
                               <p className="font-semibold text-foreground/90">{row.partyName}</p>
-                              <p className="text-[10px] text-muted-foreground">बंद / Closed</p>
+                              <p className="text-[10px] text-muted-foreground">{t('finance.closedLabel')}</p>
                             </div>
                           </div>
                         </TableCell>
@@ -1107,7 +1103,7 @@ export default function FinanceReports() {
                 {filteredData.length > 0 && (
                   <TableFooter>
                     <SummaryRow columns={[
-                      { value: 'कुल योग / Grand Total' },
+                      { value: t('common.grandTotal') },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.originalAmount, 0)), className: 'text-right tabular-nums' },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.finalSettlement, 0)), className: 'text-right tabular-nums text-red-600/80' },
                       { value: formatINR(filteredData.reduce((s, r) => s + r.totalVaddi, 0)), className: 'text-right tabular-nums text-emerald-700/80' },

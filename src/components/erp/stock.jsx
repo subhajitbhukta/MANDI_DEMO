@@ -27,6 +27,7 @@ import {
 
 import { stockData, godowns, consignments, challans, grades } from '@/lib/erp-data'
 import { useAppStore } from '@/lib/erp-store'
+import { useTranslation } from '@/lib/i18n/use-translation'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -99,14 +100,18 @@ function buildGradeChartData() {
 
 // ── Bilingual Status Badge ─────────────────────────────────────────────────
 
-function StatusBadge({  status  }) {
-  const map = {
-    'Fully Sold':     { label: 'पूरी बिक्री / Fully Sold', classes: 'bg-green-100 text-green-800 hover:bg-green-100 border-green-300' },
-    'Partially Sold': { label: 'आंशिक बिक्री / Partially Sold', classes: 'bg-amber-100 text-amber-800 hover:bg-amber-100 border-amber-300' },
-    'In Stock':       { label: 'स्टॉक में / In Stock', classes: 'bg-sky-100 text-sky-800 hover:bg-sky-100 border-sky-300' },
+function StatusBadge({ status, t }) {
+  const statusLabels = {
+    'Fully Sold': t('stock.liveStock'),
+    'Partially Sold': t('stock.consignmentStock'),
+    'In Stock': t('stock.godownStock'),
   }
-  const m = map[status]
-  return <Badge variant="outline" className={`text-[10px] font-medium ${m.classes}`}>{m.label}</Badge>
+  const statusClasses = {
+    'Fully Sold': 'bg-green-100 text-green-800 hover:bg-green-100 border-green-300',
+    'Partially Sold': 'bg-amber-100 text-amber-800 hover:bg-amber-100 border-amber-300',
+    'In Stock': 'bg-sky-100 text-sky-800 hover:bg-sky-100 border-sky-300',
+  }
+  return <Badge variant="outline" className={`text-[10px] font-medium ${statusClasses[status] || ''}`}>{statusLabels[status] || status}</Badge>
 }
 
 // ── Custom Recharts Tooltip ────────────────────────────────────────────────
@@ -115,10 +120,10 @@ function GradeChartTooltip({ active, payload, label }) {
   if (!active || !payload || !payload.length) return null
   return (
     <div className="rounded-xl border border-amber-200/60 bg-background p-3 shadow-lg">
-      <p className="text-sm font-semibold text-[#3D2B1F] mb-1">ग्रेड {label}</p>
+      <p className="text-sm font-semibold text-[#3D2B1F] mb-1">{t('challan.grade')} {label}</p>
       {payload.map((entry, idx) => (
         <p key={idx} className="text-xs" style={{ color: entry.color }}>
-          {entry.name === 'closingStock' ? 'बंद स्टॉक / Closing' : 'स्टॉक मूल्य / Value'}:{' '}
+          {entry.name === 'closingStock' ? t('stock.closingStock') : t('stock.stockValue')}:{' '}
           {entry.name === 'closingStock' ? `${formatNum(entry.value)} kg` : formatINR(entry.value)}
         </p>
       ))}
@@ -136,6 +141,7 @@ const gradeHindiMap = Object.fromEntries(
 
 export default function StockManagement() {
   const { searchQuery } = useAppStore()
+  const t = useTranslation()
 
   // ── Live Stock Filters ──────────────────────────────────────────────────
   const [liveGradeFilter, setLiveGradeFilter] = useState('all')
@@ -178,9 +184,9 @@ export default function StockManagement() {
   // ── Godown status helper ────────────────────────────────────────────────
   const getGodownStatus = (g) => {
     const pct = (g.currentStock / g.capacity) * 100
-    if (pct >= 90) return { label: 'लगभग भरा / Near Full', color: 'text-red-600' }
-    if (pct >= 60) return { label: 'अच्छा / Healthy', color: 'text-amber-700' }
-    return { label: 'उपलब्ध / Available', color: 'text-green-600' }
+    if (pct >= 90) return { label: t('stock.noStockData'), color: 'text-red-600' }
+    if (pct >= 60) return { label: t('stock.stockSummary'), color: 'text-amber-700' }
+    return { label: t('stock.availableBags'), color: 'text-green-600' }
   }
 
   // ── Godown capacity bar gradient class ──────────────────────────────────
@@ -215,16 +221,16 @@ export default function StockManagement() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              स्टॉक प्रबंधन <span className="text-[#8B4513]">/</span> Stock Management
+              {t('stock.title')}
             </h1>
             <p className="text-sm text-muted-foreground">
-              मा० महालक्ष्मी ऑनियन कमीशन &mdash; इन्वेंटरी एवं स्टॉक रिपोर्ट
+              {t('app.companyName')} &mdash; {t('stock.stockReport')}
             </p>
           </div>
         </div>
         <Badge variant="outline" className="w-fit gap-1.5 text-xs border-amber-200 text-amber-800 bg-amber-50/50 px-3 py-1.5">
           <span className="size-2 rounded-full bg-[#6B8E23] animate-pulse" />
-          लाइव स्टॉक / Live View
+          {t('stock.liveStock')}
         </Badge>
       </div>
 
@@ -237,7 +243,7 @@ export default function StockManagement() {
                 <Package className="size-5 text-amber-700" />
               </div>
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">कुल स्टॉक / Total</p>
+                <p className="text-[11px] font-medium text-muted-foreground">{t('stock.title')} - {t('common.total')}</p>
                 <p className="text-xl font-bold font-mono tabular-nums text-amber-800">
                   {formatNum(totalClosingStock)}{' '}
                   <span className="text-sm font-normal text-muted-foreground">kg</span>
@@ -254,7 +260,7 @@ export default function StockManagement() {
                 <TrendingUp className="size-5 text-emerald-700" />
               </div>
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">स्टॉक मूल्य / Value</p>
+                <p className="text-[11px] font-medium text-muted-foreground">{t('stock.stockValue')}</p>
                 <p className="text-xl font-bold font-mono tabular-nums text-emerald-700">
                   {formatINR(totalStockValue)}
                 </p>
@@ -270,7 +276,7 @@ export default function StockManagement() {
                 <AlertTriangle className="size-5 text-orange-600" />
               </div>
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">कम स्टॉक / Low Stock</p>
+                <p className="text-[11px] font-medium text-muted-foreground">{t('stock.noStockData')}</p>
                 <p className="text-xl font-bold font-mono tabular-nums text-orange-600">
                   {lowStockItems}
                 </p>
@@ -286,7 +292,7 @@ export default function StockManagement() {
                 <TrendingDown className="size-5 text-red-600" />
               </div>
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">खराब / Damaged</p>
+                <p className="text-[11px] font-medium text-muted-foreground">{t('stock.stockOut')}</p>
                 <p className="text-xl font-bold font-mono tabular-nums text-red-600">
                   {formatNum(totalDamaged)}{' '}
                   <span className="text-sm font-normal text-muted-foreground">kg</span>
@@ -302,19 +308,19 @@ export default function StockManagement() {
         <TabsList className="bg-amber-50/60 border border-amber-100/60 p-1 grid w-full grid-cols-4 h-auto">
           <TabsTrigger value="live-stock" className="text-[10px] sm:text-xs py-2 gap-1 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md">
             <Package className="size-3.5" />
-            लाइव स्टॉक
+            {t('stock.liveStock')}
           </TabsTrigger>
           <TabsTrigger value="consignment-stock" className="text-[10px] sm:text-xs py-2 gap-1 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md">
             <Warehouse className="size-3.5" />
-            कंसाइनमेंट स्टॉक
+            {t('stock.consignmentStock')}
           </TabsTrigger>
           <TabsTrigger value="godown-stock" className="text-[10px] sm:text-xs py-2 gap-1 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md">
             <Warehouse className="size-3.5" />
-            गोदाम स्टॉक
+            {t('stock.godownStock')}
           </TabsTrigger>
           <TabsTrigger value="grade-stock" className="text-[10px] sm:text-xs py-2 gap-1 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#3D2B1F] data-[state=active]:to-[#8B4513] data-[state=active]:text-white data-[state=active]:shadow-md rounded-md">
             <BarChart3 className="size-3.5" />
-            ग्रेडवार स्टॉक
+            {t('stock.gradeWiseStock')}
           </TabsTrigger>
         </TabsList>
 
@@ -327,15 +333,15 @@ export default function StockManagement() {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Filter className="size-4 text-[#8B4513]" />
-                <span className="text-sm font-semibold text-[#3D2B1F]">फ़िल्टर / Filters</span>
+                <span className="text-sm font-semibold text-[#3D2B1F]">{t('common.filter')}</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3 items-end">
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">ग्रेड / Grade</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('challan.grade')}</Label>
                   <Select value={liveGradeFilter} onValueChange={setLiveGradeFilter}>
                     <SelectTrigger className="h-9 border-amber-200/60 text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी ग्रेड / All</SelectItem>
+                      <SelectItem value="all">{t('common.all')} {t('challan.grade')}</SelectItem>
                       {grades.map((g) => (
                         <SelectItem key={g.id} value={g.name}>{g.name} ({g.hindiName})</SelectItem>
                       ))}
@@ -343,11 +349,11 @@ export default function StockManagement() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">सप्लायर / Supplier</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('challan.supplier')}</Label>
                   <Select value={liveSupplierFilter} onValueChange={setLiveSupplierFilter}>
                     <SelectTrigger className="h-9 border-amber-200/60 text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी / All</SelectItem>
+                      <SelectItem value="all">{t('common.all')}</SelectItem>
                       {consignments.map((c) => (
                         <SelectItem key={c.supplierId} value={c.supplierId}>{c.supplierName}</SelectItem>
                       ))}
@@ -355,21 +361,21 @@ export default function StockManagement() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">गोदाम / Godown</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('challan.godown')}</Label>
                   <Select value={liveGodownFilter} onValueChange={setLiveGodownFilter}>
                     <SelectTrigger className="h-9 border-amber-200/60 text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">सभी गोदाम / All</SelectItem>
+                      <SelectItem value="all">{t('common.all')} {t('challan.godown')}</SelectItem>
                       {godowns.map((g) => (<SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">से / From</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.from')}</Label>
                   <Input type="date" value={liveDateFrom} onChange={(e) => setLiveDateFrom(e.target.value)} className="h-9 border-amber-200/60 text-sm" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-medium text-muted-foreground">तक / To</Label>
+                  <Label className="text-[11px] font-medium text-muted-foreground">{t('common.to')}</Label>
                   <Input type="date" value={liveDateTo} onChange={(e) => setLiveDateTo(e.target.value)} className="h-9 border-amber-200/60 text-sm" />
                 </div>
               </div>
@@ -381,7 +387,7 @@ export default function StockManagement() {
             <CardHeader className="pb-3 bg-gradient-to-r from-amber-50/40 to-orange-50/20 border-b border-amber-100/40">
               <CardTitle className="text-base flex items-center gap-2">
                 <Package className="size-4 text-[#C4652A]" />
-                लाइव स्टॉक रिपोर्ट / Live Stock Report
+                {t('stock.liveStock')} {t('stock.stockReport')}
               </CardTitle>
             </CardHeader>
             <CardContent className="px-2 sm:px-4 pb-4 pt-4">
@@ -389,13 +395,13 @@ export default function StockManagement() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
-                      <TableHead className="text-white font-semibold text-xs">ग्रेड</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">शुरुआती / Opening</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">प्राप्त / Received</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">बिका / Sold</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">खराब / Damage</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">बंद स्टॉक / Closing</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">मूल्य / Value</TableHead>
+                      <TableHead className="text-white font-semibold text-xs">{t('challan.grade')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.openingStock')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.stockIn')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.soldBags')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.stockOut')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.closingStock')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.stockValue')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -423,7 +429,7 @@ export default function StockManagement() {
                     })}
                     {/* Total Row */}
                     <TableRow className="bg-gradient-to-r from-amber-50/80 to-orange-50/60 font-bold">
-                      <TableCell className="text-sm font-bold text-[#3D2B1F]">कुल / Total</TableCell>
+                      <TableCell className="text-sm font-bold text-[#3D2B1F]">{t('common.total')}</TableCell>
                       <TableCell className="text-right text-sm font-mono tabular-nums font-bold">{formatNum(filteredLiveStock.reduce((s, r) => s + r.openingStock, 0))}</TableCell>
                       <TableCell className="text-right text-sm font-mono tabular-nums font-bold text-green-700">{formatNum(filteredLiveStock.reduce((s, r) => s + r.received, 0))}</TableCell>
                       <TableCell className="text-right text-sm font-mono tabular-nums font-bold text-red-600">{formatNum(filteredLiveStock.reduce((s, r) => s + r.sold, 0))}</TableCell>
@@ -447,7 +453,7 @@ export default function StockManagement() {
               <div className="flex items-center gap-3 max-w-md">
                 <div className="relative flex-1">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                  <Input placeholder="कंसाइनमेंट, सप्लायर, ग्रेड खोजें..." value={conSearch} onChange={(e) => setConSearch(e.target.value)} className="h-9 pl-9 text-sm border-amber-200/60 focus-visible:ring-[#C4652A]/30" />
+                  <Input placeholder="{t('challan.searchChallan')}" value={conSearch} onChange={(e) => setConSearch(e.target.value)} className="h-9 pl-9 text-sm border-amber-200/60 focus-visible:ring-[#C4652A]/30" />
                 </div>
               </div>
             </CardContent>
@@ -457,7 +463,7 @@ export default function StockManagement() {
             <CardHeader className="pb-3 bg-gradient-to-r from-amber-50/40 to-orange-50/20 border-b border-amber-100/40">
               <CardTitle className="text-base flex items-center gap-2">
                 <Warehouse className="size-4 text-[#6B8E23]" />
-                कंसाइनमेंट स्टॉक रिपोर्ट
+                {t('stock.consignmentStock')} {t('stock.stockReport')}
               </CardTitle>
             </CardHeader>
             <CardContent className="px-2 sm:px-4 pb-4 pt-4">
@@ -465,14 +471,14 @@ export default function StockManagement() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
-                      <TableHead className="text-white font-semibold text-xs">कंसाइनमेंट</TableHead>
-                      <TableHead className="text-white font-semibold text-xs">सप्लायर</TableHead>
-                      <TableHead className="text-white font-semibold text-xs">ग्रेड</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">प्राप्त / Recvd</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">बिका / Sold</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">शेष / Remain</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">बिक्री %</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-center">स्थिति / Status</TableHead>
+                      <TableHead className="text-white font-semibold text-xs">{t('challan.consignmentRef')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs">{t('challan.supplier')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs">{t('challan.grade')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.stockIn')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.soldBags')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('stock.pendingBags')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('sales.salesSummary')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-center">{t('common.status')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -494,13 +500,13 @@ export default function StockManagement() {
                               {row.salePct.toFixed(1)}%
                             </span>
                           </TableCell>
-                          <TableCell className="text-center"><StatusBadge status={row.status} /></TableCell>
+                          <TableCell className="text-center"><StatusBadge status={row.status} t={t} /></TableCell>
                         </TableRow>
                       ))
                     ) : (
                       <TableRow>
                         <TableCell colSpan={8} className="h-24 text-center text-sm text-muted-foreground">
-                          कोई रिकॉर्ड नहीं मिला / No records found
+                          {t('common.noData')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -511,15 +517,15 @@ export default function StockManagement() {
               {/* Consignment Summary */}
               <div className="mt-4 grid grid-cols-3 gap-3">
                 <div className="rounded-xl border border-green-200/60 bg-gradient-to-br from-green-50/50 to-emerald-50/30 p-3 text-center">
-                  <p className="text-[11px] text-muted-foreground font-medium">पूरी बिक्री / Fully Sold</p>
+                  <p className="text-[11px] text-muted-foreground font-medium">{t('stock.liveStock')}</p>
                   <p className="text-lg font-bold font-mono tabular-nums text-green-700">{consignmentStockRows.filter((r) => r.status === 'Fully Sold').length}</p>
                 </div>
                 <div className="rounded-xl border border-amber-200/60 bg-gradient-to-br from-amber-50/50 to-orange-50/30 p-3 text-center">
-                  <p className="text-[11px] text-muted-foreground font-medium">आंशिक बिक्री / Partial</p>
+                  <p className="text-[11px] text-muted-foreground font-medium">{t('stock.consignmentStock')}</p>
                   <p className="text-lg font-bold font-mono tabular-nums text-amber-700">{consignmentStockRows.filter((r) => r.status === 'Partially Sold').length}</p>
                 </div>
                 <div className="rounded-xl border border-sky-200/60 bg-gradient-to-br from-sky-50/50 to-blue-50/30 p-3 text-center">
-                  <p className="text-[11px] text-muted-foreground font-medium">स्टॉक में / In Stock</p>
+                  <p className="text-[11px] text-muted-foreground font-medium">{t('stock.godownStock')}</p>
                   <p className="text-lg font-bold font-mono tabular-nums text-sky-700">{consignmentStockRows.filter((r) => r.status === 'In Stock').length}</p>
                 </div>
               </div>
@@ -561,7 +567,7 @@ export default function StockManagement() {
                     {/* Capacity Bar */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-muted-foreground">क्षमता उपयोग / Utilization</span>
+                        <span className="text-muted-foreground">{t('stock.stockSummary')}</span>
                         <span className="font-bold font-mono tabular-nums text-[#3D2B1F]">{capacityPct}%</span>
                       </div>
                       <Progress value={capacityPct} className={`h-3 ${getCapacityBarClass(capacityPct)}`} />
@@ -571,17 +577,17 @@ export default function StockManagement() {
                   {/* Grade Breakdown */}
                   <CardContent className="p-4">
                     <p className="text-[11px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider">
-                      ग्रेडवार विवरण / Grade Breakdown
+                      {t('stock.gradeWiseStock')}
                     </p>
                     {breakdown.length > 0 ? (
                       <div className="overflow-x-auto rounded-lg border border-amber-200/40">
                         <Table>
                           <TableHeader>
                             <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513]">
-                              <TableHead className="text-[11px] py-1.5 font-semibold text-white">ग्रेड</TableHead>
-                              <TableHead className="text-[11px] py-1.5 font-semibold text-white text-right">स्टॉक (kg)</TableHead>
-                              <TableHead className="text-[11px] py-1.5 font-semibold text-white text-right">पैकेट</TableHead>
-                              <TableHead className="text-[11px] py-1.5 font-semibold text-white text-right">% कुल</TableHead>
+                              <TableHead className="text-[11px] py-1.5 font-semibold text-white">{t('challan.grade')}</TableHead>
+                              <TableHead className="text-[11px] py-1.5 font-semibold text-white text-right">{t('stock.title')} (kg)</TableHead>
+                              <TableHead className="text-[11px] py-1.5 font-semibold text-white text-right">{t('stock.totalBags')}</TableHead>
+                              <TableHead className="text-[11px] py-1.5 font-semibold text-white text-right">% {t('common.total')}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -601,11 +607,11 @@ export default function StockManagement() {
                         </Table>
                       </div>
                     ) : (
-                      <p className="text-xs text-muted-foreground text-center py-4">कोई स्टॉक डेटा उपलब्ध नहीं</p>
+                      <p className="text-xs text-muted-foreground text-center py-4">{t('stock.noStockData')}</p>
                     )}
                     <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                      <span>कुल पैकेट: <span className="font-medium text-foreground font-mono tabular-nums">{formatNum(totalPackets)}</span></span>
-                      <span>कुल स्टॉक: <span className="font-medium text-foreground font-mono tabular-nums">{formatNum(g.currentStock)} kg</span></span>
+                      <span>{t('stock.totalBags')}: <span className="font-medium text-foreground font-mono tabular-nums">{formatNum(totalPackets)}</span></span>
+                      <span>{t('stock.title')}: <span className="font-medium text-foreground font-mono tabular-nums">{formatNum(g.currentStock)} kg</span></span>
                     </div>
                   </CardContent>
                 </Card>
@@ -630,7 +636,7 @@ export default function StockManagement() {
                   <div className="bg-gradient-to-br from-amber-50 to-orange-50 p-4 border-b border-amber-200/40">
                     <div className="flex items-center justify-between mb-2">
                       <Badge className="text-sm font-bold bg-gradient-to-r from-amber-200 to-amber-300 text-amber-900 hover:from-amber-200 hover:to-amber-300 border-0">
-                        ग्रेड {s.grade} <span className="opacity-70 ml-1">({gradeHindiMap[s.grade]})</span>
+                        {t('challan.grade')} {s.grade} <span className="opacity-70 ml-1">({gradeHindiMap[s.grade]})</span>
                       </Badge>
                       {trend === 'up' ? <ArrowUpRight className="size-4 text-green-600" /> : trend === 'down' ? <ArrowDownRight className="size-4 text-red-500" /> : <Minus className="size-4 text-muted-foreground" />}
                     </div>
@@ -643,20 +649,20 @@ export default function StockManagement() {
                   </div>
                   <CardContent className="p-3 space-y-2">
                     <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">प्राप्त / Received</span>
+                      <span className="text-muted-foreground">{t('stock.stockIn')}</span>
                       <span className="font-medium text-green-700 font-mono tabular-nums">{formatNum(s.received)} kg</span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">बिका / Sold</span>
+                      <span className="text-muted-foreground">{t('stock.soldBags')}</span>
                       <span className="font-medium text-red-600 font-mono tabular-nums">{formatNum(s.sold)} kg</span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">खराब / Damaged</span>
+                      <span className="text-muted-foreground">{t('stock.stockOut')}</span>
                       <span className="font-medium text-orange-600 font-mono tabular-nums">{formatNum(s.damaged)} kg</span>
                     </div>
                     <div className="pt-1 border-t border-amber-100/60">
                       <div className="flex justify-between text-xs">
-                        <span className="text-muted-foreground">टर्नओवर</span>
+                        <span className="text-muted-foreground">Turnover</span>
                         <span className="font-bold font-mono tabular-nums text-[#3D2B1F]">
                           {s.received > 0 ? ((s.sold / s.received) * 100).toFixed(1) : '0.0'}%
                         </span>
@@ -673,7 +679,7 @@ export default function StockManagement() {
             <CardHeader className="pb-3 bg-gradient-to-r from-amber-50/40 to-orange-50/20 border-b border-amber-100/40">
               <CardTitle className="text-base flex items-center gap-2">
                 <BarChart3 className="size-4 text-[#D4A03C]" />
-                ग्रेडवार बंद स्टॉक / Grade-wise Closing Stock
+                {t('stock.gradeWiseStock')} / {t('stock.closingStock')}
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-4">
@@ -700,7 +706,7 @@ export default function StockManagement() {
             <CardHeader className="pb-3 bg-gradient-to-r from-amber-50/40 to-orange-50/20 border-b border-amber-100/40">
               <CardTitle className="text-base flex items-center gap-2">
                 <Clock className="size-4 text-[#6B8E23]" />
-                स्टॉक एजिंग रिपोर्ट / Stock Aging Report
+                {t('stock.stockReport')}
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-4">
@@ -708,11 +714,11 @@ export default function StockManagement() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-gradient-to-r from-[#3D2B1F] to-[#8B4513] hover:bg-gradient-to-r hover:from-[#3D2B1F] hover:to-[#8B4513]">
-                      <TableHead className="text-white font-semibold text-xs">ग्रेड</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">0-3 दिन / Days</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">3-7 दिन / Days</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">7+ दिन / Days</TableHead>
-                      <TableHead className="text-white font-semibold text-xs text-right">कुल / Total</TableHead>
+                      <TableHead className="text-white font-semibold text-xs">{t('challan.grade')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">0-3 {t('common.date')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">3-7 {t('common.date')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">7+ {t('common.date')}</TableHead>
+                      <TableHead className="text-white font-semibold text-xs text-right">{t('common.total')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -741,15 +747,15 @@ export default function StockManagement() {
               <div className="mt-3 flex flex-wrap gap-4 text-xs">
                 <div className="flex items-center gap-1.5">
                   <span className="size-3 rounded-full bg-green-500" />
-                  <span className="text-muted-foreground">0-3 दिन / Fresh Stock</span>
+                  <span className="text-muted-foreground">0-3 {t('stock.liveStock')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="size-3 rounded-full bg-amber-500" />
-                  <span className="text-muted-foreground">3-7 दिन / Aging Stock</span>
+                  <span className="text-muted-foreground">3-7 {t('stock.stockSummary')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="size-3 rounded-full bg-red-500" />
-                  <span className="text-muted-foreground">7+ दिन / Old Stock &mdash; तुरंत बिक्री आवश्यक</span>
+                  <span className="text-muted-foreground">7+ {t('stock.stockOut')} &mdash; {t('sales.addProceeding')}</span>
                 </div>
               </div>
             </CardContent>
