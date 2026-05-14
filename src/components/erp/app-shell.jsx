@@ -1,7 +1,4 @@
-'use client'
-
-import React, { useState, Suspense, useCallback, useMemo } from 'react'
-import dynamic from 'next/dynamic'
+import React, { useState, Suspense, useCallback, useMemo, lazy } from 'react'
 import {
   LayoutDashboard,
   Package,
@@ -66,60 +63,17 @@ import { useIsMobile } from '@/hooks/use-mobile'
 
 // ─── Lazy-loaded page components ──────────────────────────────────────────────
 
-const Login = dynamic(() => import('./login'), {
-  ssr: false,
-  loading: () => <LoginPageSkeleton />,
-})
-
-const Dashboard = dynamic(() => import('./dashboard'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const ConsignmentEntry = dynamic(() => import('./consignment'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const ChallanManagement = dynamic(() => import('./challan'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const SalesProceeding = dynamic(() => import('./sales-proceeding'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const Expenses = dynamic(() => import('./expenses'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const StockManagement = dynamic(() => import('./stock'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const Reports = dynamic(() => import('./reports'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const Masters = dynamic(() => import('./masters'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const Notifications = dynamic(() => import('./notifications'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
-
-const SettingsPage = dynamic(() => import('./settings'), {
-  ssr: false,
-  loading: () => <PageLoader />,
-})
+const Login = lazy(() => import('./login'))
+const Dashboard = lazy(() => import('./dashboard'))
+const ConsignmentEntry = lazy(() => import('./consignment'))
+const ChallanManagement = lazy(() => import('./challan'))
+const SalesProceeding = lazy(() => import('./sales-proceeding'))
+const Expenses = lazy(() => import('./expenses'))
+const StockManagement = lazy(() => import('./stock'))
+const Reports = lazy(() => import('./reports'))
+const Masters = lazy(() => import('./masters'))
+const Notifications = lazy(() => import('./notifications'))
+const SettingsPage = lazy(() => import('./settings'))
 
 // ─── Loading / Skeleton components ────────────────────────────────────────────
 
