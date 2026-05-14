@@ -256,3 +256,83 @@ export const supplierWiseBusiness = [
   { name: 'Datta Jadhav', value: 252400 },
   { name: 'Balasaheb Khade', value: 492000 },
 ]
+
+// ═══════════════════════════════════════════════════════════════
+// FINANCE PARTY MANAGEMENT — Godi-style Finance/Deposit System
+// ═══════════════════════════════════════════════════════════════
+
+export const financeParties = [
+  { id: 'FP001', name: 'Shankar Agarwal', mobile: '9876543201', address: 'Main Bazaar, Nasik Road', referencePerson: 'Ramesh Patil', startDate: '2025-11-15', roiPct: 2, vaddiType: 'Monthly', remarks: 'Long-time godi party, monthly vaddi', active: true },
+  { id: 'FP002', name: 'Laxmi Traders', mobile: '9876543202', address: 'APMC Market Yard, Vashi', referencePerson: 'Shree Ganesh Trading', startDate: '2025-12-01', roiPct: 1.75, vaddiType: 'Monthly', remarks: 'Monthly vaddi, reliable party', active: true },
+  { id: 'FP003', name: 'Ganpatrao Deshmukh', mobile: '9876543203', address: 'Lasalgaon, Nasik', referencePerson: 'Suresh Deshmukh', startDate: '2026-01-10', roiPct: 2.5, vaddiType: 'Quarterly', remarks: 'Quarterly vaddi, large amount', active: true },
+  { id: 'FP004', name: 'Meena Devi Sharma', mobile: '9876543204', address: 'Crawford Market, Mumbai', referencePerson: 'Kishor More', startDate: '2026-02-20', roiPct: 2, vaddiType: 'Monthly', remarks: 'Monthly vaddi, small deposits', active: true },
+  { id: 'FP005', name: 'Babu Seth', mobile: '9876543205', address: 'Market Yard, Pune', referencePerson: 'Datta Jadhav', startDate: '2026-03-05', roiPct: 3, vaddiType: 'Custom', remarks: 'Custom vaddi arrangement, high ROI', active: true },
+  { id: 'FP006', name: 'Radheshyam Gupta', mobile: '9876543206', address: 'Krushi Bazaar, Satara', referencePerson: 'Anil Shinde', startDate: '2025-09-01', roiPct: 1.5, vaddiType: 'Monthly', remarks: 'Settled party, closed account', active: false },
+]
+
+export const financeAmountEntries = [
+  { id: 'FAE001', entryDate: '2025-11-15', partyId: 'FP001', partyName: 'Shankar Agarwal', amountGiven: 500000, roiPct: 2, vaddiStartDate: '2025-12-01', vaddiType: 'Monthly', paymentMode: 'Bank', referenceNumber: 'NEFT-112025-01', remarks: 'Initial godi amount' },
+  { id: 'FAE002', entryDate: '2026-01-05', partyId: 'FP001', partyName: 'Shankar Agarwal', amountGiven: 200000, roiPct: 2, vaddiStartDate: '2026-02-01', vaddiType: 'Monthly', paymentMode: 'Cash', referenceNumber: '', remarks: 'Additional godi amount' },
+  { id: 'FAE003', entryDate: '2025-12-01', partyId: 'FP002', partyName: 'Laxmi Traders', amountGiven: 300000, roiPct: 1.75, vaddiStartDate: '2026-01-01', vaddiType: 'Monthly', paymentMode: 'Bank', referenceNumber: 'RTGS-120125-01', remarks: 'Initial deposit' },
+  { id: 'FAE004', entryDate: '2026-01-10', partyId: 'FP003', partyName: 'Ganpatrao Deshmukh', amountGiven: 800000, roiPct: 2.5, vaddiStartDate: '2026-04-01', vaddiType: 'Quarterly', paymentMode: 'Bank', referenceNumber: 'NEFT-011026-01', remarks: 'Large godi, quarterly vaddi' },
+  { id: 'FAE005', entryDate: '2026-02-20', partyId: 'FP004', partyName: 'Meena Devi Sharma', amountGiven: 150000, roiPct: 2, vaddiStartDate: '2026-03-01', vaddiType: 'Monthly', paymentMode: 'UPI', referenceNumber: 'UPI-022026-MD', remarks: 'Small godi amount' },
+  { id: 'FAE006', entryDate: '2026-03-05', partyId: 'FP005', partyName: 'Babu Seth', amountGiven: 1000000, roiPct: 3, vaddiStartDate: '2026-03-05', vaddiType: 'Custom', paymentMode: 'Bank', referenceNumber: 'NEFT-030526-BS', remarks: 'Big godi, custom arrangement' },
+  { id: 'FAE007', entryDate: '2026-04-01', partyId: 'FP004', partyName: 'Meena Devi Sharma', amountGiven: 100000, roiPct: 2, vaddiStartDate: '2026-05-01', vaddiType: 'Monthly', paymentMode: 'Cash', referenceNumber: '', remarks: 'Additional deposit' },
+  { id: 'FAE008', entryDate: '2025-09-01', partyId: 'FP006', partyName: 'Radheshyam Gupta', amountGiven: 250000, roiPct: 1.5, vaddiStartDate: '2025-10-01', vaddiType: 'Monthly', paymentMode: 'Bank', referenceNumber: 'NEFT-090125-RG', remarks: 'Old godi, now settled' },
+]
+
+export const financeVaddiWithdrawals = [
+  { id: 'FVW001', withdrawalDate: '2026-01-01', partyId: 'FP001', partyName: 'Shankar Agarwal', vaddiAmount: 10000, paymentMode: 'Cash', remarks: 'December vaddi taken' },
+  { id: 'FVW002', entryDate: '2026-02-01', partyId: 'FP001', partyName: 'Shankar Agarwal', vaddiAmount: 10000, paymentMode: 'Cash', remarks: 'January vaddi taken' },
+  { id: 'FVW003', withdrawalDate: '2026-02-01', partyId: 'FP002', partyName: 'Laxmi Traders', vaddiAmount: 5250, paymentMode: 'Bank', remarks: 'January vaddi' },
+  { id: 'FVW004', withdrawalDate: '2026-03-01', partyId: 'FP001', partyName: 'Shankar Agarwal', vaddiAmount: 14000, paymentMode: 'Cash', remarks: 'February vaddi (on 7L)' },
+  { id: 'FVW005', withdrawalDate: '2026-04-01', partyId: 'FP002', partyName: 'Laxmi Traders', vaddiAmount: 5250, paymentMode: 'Cash', remarks: 'March vaddi' },
+  { id: 'FVW006', withdrawalDate: '2026-04-01', partyId: 'FP004', partyName: 'Meena Devi Sharma', vaddiAmount: 3000, paymentMode: 'UPI', remarks: 'March vaddi' },
+]
+
+export const financeAmountWithdrawals = [
+  { id: 'FAW001', withdrawalDate: '2026-03-15', partyId: 'FP001', partyName: 'Shankar Agarwal', withdrawalAmount: 200000, remainingBalance: 500000, paymentMode: 'Bank', notes: 'Partial withdrawal', isFullSettlement: false },
+  { id: 'FAW002', withdrawalDate: '2026-04-10', partyId: 'FP002', partyName: 'Laxmi Traders', withdrawalAmount: 100000, remainingBalance: 200000, paymentMode: 'Bank', notes: 'Partial withdrawal for business', isFullSettlement: false },
+  { id: 'FAW003', withdrawalDate: '2026-02-15', partyId: 'FP006', partyName: 'Radheshyam Gupta', withdrawalAmount: 250000, remainingBalance: 0, paymentMode: 'Bank', notes: 'Full settlement, account closed', isFullSettlement: true },
+]
+
+export const financeDashboardStats = {
+  totalFinanceParties: 5,
+  totalFinanceAmount: 3050000,
+  pendingVaddi: 58750,
+  vaddiPaidThisMonth: 22250,
+  recentWithdrawals: 2,
+  topFinanceParty: 'Babu Seth',
+}
+
+export const financeMonthlyTrend = [
+  { month: 'Jan', financeAmount: 800000, vaddiPaid: 15250, withdrawals: 0 },
+  { month: 'Feb', financeAmount: 1100000, vaddiPaid: 29250, withdrawals: 0 },
+  { month: 'Mar', financeAmount: 2250000, vaddiPaid: 44250, withdrawals: 200000 },
+  { month: 'Apr', financeAmount: 2750000, vaddiPaid: 55500, withdrawals: 100000 },
+  { month: 'May', financeAmount: 3050000, vaddiPaid: 22250, withdrawals: 0 },
+]
+
+export const financeVaddiTrend = [
+  { month: 'Jan', vaddiEarned: 19000, vaddiPaid: 15250 },
+  { month: 'Feb', vaddiEarned: 31500, vaddiPaid: 29250 },
+  { month: 'Mar', vaddiEarned: 52000, vaddiPaid: 44250 },
+  { month: 'Apr', vaddiEarned: 65000, vaddiPaid: 55500 },
+  { month: 'May', vaddiEarned: 71250, vaddiPaid: 22250 },
+]
+
+export const financeActiveBalanceTrend = [
+  { month: 'Jan', balance: 800000 },
+  { month: 'Feb', balance: 1100000 },
+  { month: 'Mar', balance: 2050000 },
+  { month: 'Apr', balance: 2750000 },
+  { month: 'May', balance: 3050000 },
+]
+
+export const topFinanceParties = [
+  { name: 'Babu Seth', amount: 1000000, vaddiPct: 3 },
+  { name: 'Ganpatrao Deshmukh', amount: 800000, vaddiPct: 2.5 },
+  { name: 'Shankar Agarwal', amount: 500000, vaddiPct: 2 },
+  { name: 'Laxmi Traders', amount: 200000, vaddiPct: 1.75 },
+  { name: 'Meena Devi Sharma', amount: 250000, vaddiPct: 2 },
+]

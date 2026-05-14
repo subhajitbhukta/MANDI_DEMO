@@ -29,6 +29,12 @@ import {
   Loader2,
   Globe,
   Check,
+  Landmark,
+  HandCoins,
+  Calculator,
+  ArrowDownCircle,
+  FileSpreadsheet,
+  TrendingUp,
 } from 'lucide-react'
 
 import { useAppStore } from '@/lib/erp-store'
@@ -74,6 +80,14 @@ const Reports = lazy(() => import('./reports'))
 const Masters = lazy(() => import('./masters'))
 const Notifications = lazy(() => import('./notifications'))
 const SettingsPage = lazy(() => import('./settings'))
+// Finance Party Management Module
+const FinancePartyMaster = lazy(() => import('./finance-party-master'))
+const FinanceAmountEntry = lazy(() => import('./finance-amount-entry'))
+const FinanceVaddi = lazy(() => import('./finance-vaddi'))
+const FinanceWithdrawal = lazy(() => import('./finance-withdrawal'))
+const FinanceStatement = lazy(() => import('./finance-statement'))
+const FinanceDashboard = lazy(() => import('./finance-dashboard'))
+const FinanceReports = lazy(() => import('./finance-reports'))
 
 // ─── Loading / Skeleton components ────────────────────────────────────────────
 
@@ -128,6 +142,13 @@ const pageIcons = {
   'print-supplier-stmt': Users,
   'print-expense': Receipt,
   'print-daily': BarChart3,
+  'finance-party': Landmark,
+  'finance-amount': HandCoins,
+  'finance-vaddi': Calculator,
+  'finance-withdrawal': ArrowDownCircle,
+  'finance-statement': FileSpreadsheet,
+  'finance-dashboard': TrendingUp,
+  'finance-reports': BarChart3,
 }
 
 const pageLabelKeys = {
@@ -152,6 +173,13 @@ const pageLabelKeys = {
   'print-supplier-stmt': 'nav.supplier',
   'print-expense': 'nav.expenses',
   'print-daily': 'nav.reports',
+  'finance-party': 'finance.partyMaster',
+  'finance-amount': 'finance.amountEntry',
+  'finance-vaddi': 'finance.vaddiManagement',
+  'finance-withdrawal': 'finance.withdrawal',
+  'finance-statement': 'finance.statement',
+  'finance-dashboard': 'finance.dashboard',
+  'finance-reports': 'finance.reports',
 }
 
 // ─── Navigation items ─────────────────────────────────────────────────────────
@@ -164,6 +192,16 @@ const mainNavItems = [
   { page: 'expenses', labelKey: 'nav.expenses', icon: Receipt },
   { page: 'stock', labelKey: 'nav.stock', icon: Warehouse },
   { page: 'reports', labelKey: 'nav.reports', icon: BarChart3 },
+]
+
+const financeNavItems = [
+  { page: 'finance-dashboard', labelKey: 'finance.dashboard', icon: TrendingUp },
+  { page: 'finance-party', labelKey: 'finance.partyMaster', icon: Landmark },
+  { page: 'finance-amount', labelKey: 'finance.amountEntry', icon: HandCoins },
+  { page: 'finance-vaddi', labelKey: 'finance.vaddiManagement', icon: Calculator },
+  { page: 'finance-withdrawal', labelKey: 'finance.withdrawal', icon: ArrowDownCircle },
+  { page: 'finance-statement', labelKey: 'finance.statement', icon: FileSpreadsheet },
+  { page: 'finance-reports', labelKey: 'finance.reports', icon: BarChart3 },
 ]
 
 const masterNavItems = [
@@ -207,8 +245,12 @@ function SidebarContent({  onNavClick  }) {
   const [masterOpen, setMasterOpen] = useState(
     currentPage.startsWith('master-')
   )
+  const [financeOpen, setFinanceOpen] = useState(
+    currentPage.startsWith('finance-')
+  )
 
   const isMasterActive = currentPage.startsWith('master-')
+  const isFinanceActive = currentPage.startsWith('finance-')
 
   const handleNavClick = useCallback((page) => {
     setCurrentPage(page)
@@ -260,6 +302,57 @@ function SidebarContent({  onNavClick  }) {
               </button>
             )
           })}
+
+          {/* ── Finance Party Management Collapsible Section ── */}
+          <div className="mt-3 mb-1">
+            <div className="h-px bg-gradient-to-r from-transparent via-[#C4652A]/20 to-transparent mx-2" />
+          </div>
+
+          <Collapsible open={financeOpen} onOpenChange={setFinanceOpen}>
+            <CollapsibleTrigger asChild>
+              <button
+                className={`flex items-center gap-3 w-full rounded-lg px-3 py-2.5 text-[14px] font-medium transition-all duration-200 cursor-pointer outline-none
+                  ${
+                    isFinanceActive
+                      ? 'bg-[#C4652A]/20 text-[#D4A03C] border-l-[3px] border-[#C4652A] pl-[9px]'
+                      : 'text-[#BFA88F] hover:bg-white/5 hover:text-white border-l-[3px] border-transparent pl-[9px]'
+                  }`}
+                aria-expanded={financeOpen}
+              >
+                <Landmark className="size-5 shrink-0" />
+                <span className="truncate flex-1 text-left">{t('finance.moduleTitle')}</span>
+                {financeOpen ? (
+                  <ChevronDown className="size-4 shrink-0 opacity-60" />
+                ) : (
+                  <ChevronRight className="size-4 shrink-0 opacity-60" />
+                )}
+              </button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="flex flex-col gap-0.5 ml-5 pl-4 border-l-2 border-[#C4652A]/30 mt-1 mb-1">
+                {financeNavItems.map((item) => {
+                  const isActive = currentPage === item.page
+                  const Icon = item.icon
+                  return (
+                    <button
+                      key={item.page}
+                      onClick={() => handleNavClick(item.page)}
+                      className={`flex items-center gap-2.5 w-full rounded-md px-3 py-2 text-[13px] font-medium transition-all duration-200 cursor-pointer outline-none
+                        ${
+                          isActive
+                            ? 'bg-[#C4652A]/15 text-[#D4A03C]'
+                            : 'text-[#BFA88F]/70 hover:bg-white/5 hover:text-white'
+                        }`}
+                      aria-current={isActive ? 'page' : undefined}
+                    >
+                      <Icon className="size-3.5 shrink-0" />
+                      <span className="truncate">{t(item.labelKey)}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
 
           {/* ── Master Data Collapsible Section ── */}
           <div className="mt-3 mb-1">
@@ -697,6 +790,57 @@ function PageRenderer() {
     return (
       <Suspense fallback={<PageLoader />}>
         <Masters masterType={masterType} />
+      </Suspense>
+    )
+  }
+
+  // Finance Party Management pages
+  if (currentPage === 'finance-party') {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <FinancePartyMaster />
+      </Suspense>
+    )
+  }
+  if (currentPage === 'finance-amount') {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <FinanceAmountEntry />
+      </Suspense>
+    )
+  }
+  if (currentPage === 'finance-vaddi') {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <FinanceVaddi />
+      </Suspense>
+    )
+  }
+  if (currentPage === 'finance-withdrawal') {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <FinanceWithdrawal />
+      </Suspense>
+    )
+  }
+  if (currentPage === 'finance-statement') {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <FinanceStatement />
+      </Suspense>
+    )
+  }
+  if (currentPage === 'finance-dashboard') {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <FinanceDashboard />
+      </Suspense>
+    )
+  }
+  if (currentPage === 'finance-reports') {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <FinanceReports />
       </Suspense>
     )
   }
