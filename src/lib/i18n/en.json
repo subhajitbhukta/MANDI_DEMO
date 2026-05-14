@@ -1,0 +1,45 @@
+{
+  "app": {
+    "title": "Mahalakshmi",
+    "subtitle": "Onion Commission System"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "consignment": "Consignment Entry",
+    "challan": "Challan Management",
+    "salesProceeding": "Sales Proceeding",
+    "expenses": "Expense Entry",
+    "stock": "Stock Management",
+    "reports": "Reports",
+    "masterData": "Master Data",
+    "supplier": "Supplier Master",
+    "buyer": "Buyer Master",
+    "grade": "Grade Master",
+    "expense": "Expense Master",
+    "vehicle": "Vehicle/Lorry Master",
+    "godown": "Godown Master",
+    "notifications": "Notifications",
+    "settings": "Settings"
+  },
+  "topbar": {
+    "search": "Search Consignment, Challan, Supplier...",
+    "newConsignment": "New Consignment",
+    "createChallan": "Create Challan",
+    "addExpense": "Add Expense",
+    "switchLight": "Switch to light mode",
+    "switchDark": "Switch to dark mode",
+    "notificationsLabel": "new notifications",
+    "settings": "Settings",
+    "logout": "Log out"
+  },
+  "language": {
+    "en": "English",
+    "hi": "Hindi",
+    "bn": "Bengali"
+  },
+  "common": {
+    "loading": "Loading...",
+    "initializing": "Initializing System...",
+    "underDev": "This module is under development"
+  }
+}

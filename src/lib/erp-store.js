@@ -19,4 +19,6 @@ export const useAppStore = create((set) => ({
   setSelectedConsignment: (id) => set({ selectedConsignment: id }),
   selectedChallan: null,
   setSelectedChallan: (id) => set({ selectedChallan: id }),
+  language: 'en',
+  setLanguage: (lang) => set({ language: lang }),
 }))

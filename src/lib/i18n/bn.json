@@ -1,0 +1,45 @@
+{
+  "app": {
+    "title": "মহালক্ষ্মী",
+    "subtitle": "পেঁয়াজ কমিশন সিস্টেম"
+  },
+  "nav": {
+    "dashboard": "ড্যাশবোর্ড",
+    "consignment": "কনসাইনমেন্ট এন্ট্রি",
+    "challan": "চালান ব্যবস্থাপনা",
+    "salesProceeding": "বিক্রয় বিবরণী",
+    "expenses": "খরচ এন্ট্রি",
+    "stock": "স্টক ব্যবস্থাপনা",
+    "reports": "রিপোর্ট",
+    "masterData": "মাস্টার ডেটা",
+    "supplier": "সরবরাহকারী মাস্টার",
+    "buyer": "ক্রেতা মাস্টার",
+    "grade": "গ্রেড মাস্টার",
+    "expense": "খরচ মাস্টার",
+    "vehicle": "গাড়ি/লরি মাস্টার",
+    "godown": "গুদাম মাস্টার",
+    "notifications": "বিজ্ঞপ্তি",
+    "settings": "সেটিংস"
+  },
+  "topbar": {
+    "search": "কনসাইনমেন্ট, চালান, সরবরাহকারী খুঁজুন...",
+    "newConsignment": "নতুন কনসাইনমেন্ট",
+    "createChallan": "চালান তৈরি করুন",
+    "addExpense": "খরচ যোগ করুন",
+    "switchLight": "লাইট মোডে সুইচ করুন",
+    "switchDark": "ডার্ক মোডে সুইচ করুন",
+    "notificationsLabel": "নতুন বিজ্ঞপ্তি",
+    "settings": "সেটিংস",
+    "logout": "লগ আউট"
+  },
+  "language": {
+    "en": "English",
+    "hi": "হিন্দি",
+    "bn": "বাংলা"
+  },
+  "common": {
+    "loading": "লোড হচ্ছে...",
+    "initializing": "সিস্টেম শুরু হচ্ছে...",
+    "underDev": "এই মডিউলটি উন্নয়নাধীন"
+  }
+}

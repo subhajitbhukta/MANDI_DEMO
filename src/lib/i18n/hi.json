@@ -1,0 +1,45 @@
+{
+  "app": {
+    "title": "महालक्ष्मी",
+    "subtitle": "प्याज कमीशन प्रणाली"
+  },
+  "nav": {
+    "dashboard": "डैशबोर्ड",
+    "consignment": "बंदी प्रविष्टि",
+    "challan": "चालान प्रबंधन",
+    "salesProceeding": "बिक्री विवरण",
+    "expenses": "खर्च प्रविष्टि",
+    "stock": "स्टॉक प्रबंधन",
+    "reports": "रिपोर्ट",
+    "masterData": "मास्टर डेटा",
+    "supplier": "सप्लायर मास्टर",
+    "buyer": "खरीदार मास्टर",
+    "grade": "ग्रेड मास्टर",
+    "expense": "खर्च मास्टर",
+    "vehicle": "गाड़ी/लॉरी मास्टर",
+    "godown": "गोदाम मास्टर",
+    "notifications": "सूचनाएँ",
+    "settings": "सेटिंग्स"
+  },
+  "topbar": {
+    "search": "बंदी, चालान, सप्लायर खोजें...",
+    "newConsignment": "नया बंदी",
+    "createChallan": "चालान बनाएँ",
+    "addExpense": "खर्च जोड़ें",
+    "switchLight": "लाइट मोड पर स्विच करें",
+    "switchDark": "डार्क मोड पर स्विच करें",
+    "notificationsLabel": "नई सूचनाएँ",
+    "settings": "सेटिंग्स",
+    "logout": "लॉग आउट"
+  },
+  "language": {
+    "en": "English",
+    "hi": "हिंदी",
+    "bn": "बांग्ला"
+  },
+  "common": {
+    "loading": "लोड हो रहा है...",
+    "initializing": "सिस्टम शुरू हो रहा है...",
+    "underDev": "यह मॉड्यूल विकास में है"
+  }
+}
